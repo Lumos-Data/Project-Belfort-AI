@@ -1,0 +1,17 @@
+cat <<EOF > .gitignore
+# Node
+node_modules
+dist
+
+# Python
+__pycache__/
+*.pyc
+.env
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+EOF
