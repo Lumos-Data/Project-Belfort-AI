@@ -11,14 +11,14 @@ const data = [
 
 function PerformanceChart() {
   return (
-    <div class="bg-white rounded-xl shadow-md p-6 w-full">
+    <div class="bg-white rounded-xl shadow-md p-6 w-2xs">
       <h2 class="text-2xl font-semibold mb-2">Stock Performance</h2>
-      <div class="flex items-center mb-4 text-green-500 space-x-2">
+      <div class="flex items-center mb-4 text-green-500">
         <span class="font-bold">AAPL</span>
         <span>↑ +3.2% Today</span>
       </div>
       <div class="bg-gray-50 p-4 rounded-lg">
-        <LineChart width={500} height={200} data={data}>
+        <LineChart width={400} height={200} data={data}>
           <XAxis dataKey="time" />
           <YAxis />
           <Tooltip />

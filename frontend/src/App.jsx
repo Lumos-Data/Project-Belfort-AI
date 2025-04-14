@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./styles/App.css";
 import Dashboard from "./pages/Dashboard";
+import SideNavBar from "./components/SideNavBar";
 
 /*
   Inline components for demonstration purposes.
@@ -25,15 +26,20 @@ const StockDetails = () => <div>Stock Details Page</div>;
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/chat" element={<Chat />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/portfolio" element={<Portfolio />} />
-        <Route path="/stocks/:symbol" element={<StockDetails />} />
-      </Routes>
-    </BrowserRouter>
+    <div className="flex">
+      <BrowserRouter>
+        <SideNavBar />
+        <main className="ml-60 p-4 w-full">
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/chat" element={<Chat />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/portfolio" element={<Portfolio />} />
+            <Route path="/stocks/:symbol" element={<StockDetails />} />
+          </Routes>
+        </main>
+      </BrowserRouter>
+    </div>
   );
 }
 
