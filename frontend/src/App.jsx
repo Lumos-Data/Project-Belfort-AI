@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./styles/App.css";
+import Dashboard from "./pages/Dashboard";
 
 /*
   Inline components for demonstration purposes.
@@ -19,7 +20,6 @@ const Home = () => (
   </div>
 );
 const Chat = () => <div>Chat Page</div>;
-const Dashboard = () => <div>Dashboard Page</div>;
 const Portfolio = () => <div>Portfolio Page</div>;
 const StockDetails = () => <div>Stock Details Page</div>;
 
@@ -27,7 +27,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Dashboard />} />
         <Route path="/chat" element={<Chat />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/portfolio" element={<Portfolio />} />
