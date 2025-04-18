@@ -11,7 +11,7 @@ const data = [
 
 function PerformanceChart() {
   return (
-    <div class="bg-white rounded-xl shadow-md p-6 w-2xs">
+    <div class="bg-white rounded-xl shadow-md p-6 w-fit">
       <h2 class="text-2xl font-semibold mb-2">Stock Performance</h2>
       <div class="flex items-center mb-4 text-green-500">
         <span class="font-bold">AAPL</span>

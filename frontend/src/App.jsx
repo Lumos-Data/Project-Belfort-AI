@@ -26,10 +26,10 @@ const StockDetails = () => <div>Stock Details Page</div>;
 
 function App() {
   return (
-    <div className="flex">
+    <div class="flex">
       <BrowserRouter>
         <SideNavBar />
-        <main className="ml-60 p-4 w-full">
+        <main class="ml-60 p-4 w-full">
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/chat" element={<Chat />} />
