@@ -1,0 +1,10 @@
+/* Index.css */
+
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+/* You can add additional custom styles below if needed */
+
+
+

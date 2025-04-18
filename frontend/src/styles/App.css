@@ -1,0 +1,10 @@
+/* You can add additional custom styles like colors fonts, etc. below if needed */
+/* https://tailwindcss.com/docs/theme */
+
+@import "tailwindcss";
+@theme {
+  --color-lumos: #E85D7F;
+  --color-babyblue: #7DBAEF;
+  --color-darkblue: #344F6A;
+  --color-whiteblue: #D9E2FD;
+}
