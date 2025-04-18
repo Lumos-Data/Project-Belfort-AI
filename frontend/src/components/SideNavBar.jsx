@@ -40,7 +40,7 @@ export default function SideNavBar() {
       >
         {/* Header with close button */}
         <div className="flex items-center justify-between h-16 border-b border-gray-700 px-4">
-          <span className="text-2xl font-bold tracking-wide">MyApp</span>
+          <span className="text-2xl font-bold tracking-wide">Belfort AI</span>
           <button
             onClick={() => setIsOpen(false)}
             aria-label="Close Sidebar"
