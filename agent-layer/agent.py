@@ -15,7 +15,7 @@ load_dotenv()
 openai_key = os.getenv("OPENAI_API_KEY")
 assert openai_key, "OPENAI_API_KEY not found in environment variables."
 
-llm = ChatOpenAI(model="gpt-4", temperature=0, openai_api_key=openai_key)
+llm = ChatOpenAI(model="gpt-4.1-mini", temperature=0, openai_api_key=openai_key)
 
 # LangGraph-compatible state
 class AgentState(TypedDict):
