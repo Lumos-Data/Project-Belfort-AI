@@ -1,0 +1,42 @@
+[
+  {
+    "id": "AAPL",
+    "type": "STOCK",
+    "name": "Apple Inc.",
+    "issuer": "Apple",
+    "industry": "Technology",
+    "currentPrice": 175.23
+  },
+  {
+    "id": "MSFT",
+    "type": "STOCK",
+    "name": "Microsoft Corporation",
+    "issuer": "Microsoft",
+    "industry": "Technology",
+    "currentPrice": 339.72
+  },
+  {
+    "id": "AMZN",
+    "type": "STOCK",
+    "name": "Amazon.com Inc.",
+    "issuer": "Amazon",
+    "industry": "E-commerce",
+    "currentPrice": 177.23
+  },
+  {
+    "id": "GOOGL",
+    "type": "STOCK",
+    "name": "Alphabet Inc.",
+    "issuer": "Alphabet",
+    "industry": "Technology",
+    "currentPrice": 155.89
+  },
+  {
+    "id": "VTI",
+    "type": "ETF",
+    "name": "Vanguard Total Stock Market ETF",
+    "issuer": "Vanguard",
+    "industry": "Broad Market",
+    "currentPrice": 245.67
+  }
+]
