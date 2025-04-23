@@ -10,7 +10,12 @@ This is the main LLM agent connecting the different parts of the platform togeth
    pip -r requirements.txt
    ```
 
-2. Run the agent:
+2. Set up the .env file for the OpenAI API:
+   - Contact Gergő for the API key
+   - Create .env file in the \agent-layer folder
+   - Add OPENAI_API_KEY= [key] to the file
+
+3. Run the agent:
    ```
    python app.py
    ```
