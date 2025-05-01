@@ -4,12 +4,11 @@ from datetime import datetime, timedelta
 import random
 import uuid
 import os
+from flask_cors import CORS
+
 
 app = Flask(__name__)
-
-# Enable CORS
-CORS(app, resources={r"/*": {"origins": "*"}})  # For development only
-
+CORS(app, resources={r"/*": {"origins": "*"}})
 # Create data directory if it doesn't exist
 data_dir = os.path.join(os.path.dirname(__file__), "data")
 os.makedirs(data_dir, exist_ok=True)
