@@ -1,7 +1,12 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import "./styles/App.css";
 import Dashboard from "./pages/Dashboard";
 import SideNavBar from "./components/SideNavBar";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import NotFound from './pages/NotFound';
+import ProtectedRoute from "./components/ProtectedRoute";
+import { AuthProvider } from "./state/AuthContext";
 
 /*
   Inline components for demonstration purposes.
@@ -30,13 +35,25 @@ function App() {
       <BrowserRouter>
         <SideNavBar />
         <main class="ml-60 p-4 w-full">
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/chat" element={<Chat />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/portfolio" element={<Portfolio />} />
-            <Route path="/stocks/:symbol" element={<StockDetails />} />
-          </Routes>
+          <AuthProvider>
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+
+              {/* Protected routes */}
+              <Route element={<ProtectedRoute />}>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/chat" element={<Chat />} />
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/portfolio" element={<Portfolio />} />
+                <Route path="/stocks/:symbol" element={<StockDetails />} />
+              </Route>
+
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </AuthProvider>
         </main>
       </BrowserRouter>
     </div>
