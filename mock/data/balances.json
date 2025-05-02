@@ -1,0 +1,12 @@
+{
+  "user1": {
+    "cash": 9123.85,
+    "investments": [
+      {
+        "product_id": "AAPL",
+        "quantity": 5,
+        "purchase_price": 175.23
+      }
+    ]
+  }
+}

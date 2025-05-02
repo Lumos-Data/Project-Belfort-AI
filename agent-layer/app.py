@@ -1,0 +1,38 @@
+from flask import Flask, request, jsonify
+from agent import handle_user_message
+from langchain_core.messages import BaseMessage
+import uuid
+
+app = Flask(__name__)
+
+# Session memory store: session_id → list of messages
+session_store: dict[str, list[BaseMessage]] = {}
+
+@app.route("/chat", methods=["POST"])
+def chat():
+    data = request.get_json()
+    user_message = data.get("message")
+    session_id = data.get("session_id") or str(uuid.uuid4())  # auto-generate if not given
+
+    if not user_message:
+        return jsonify({"error": "No message provided"}), 400
+
+    # Load session memory
+    messages = session_store.get(session_id, [])
+
+    # Call the agent
+    result = handle_user_message(user_message, previous_messages=messages)
+
+    # Save updated messages
+    session_store[session_id] = result.get("messages", [])
+
+    # Return output
+    return jsonify({
+        "session_id": session_id,
+        "user_input": result["user_input"],
+        "parsed_command": result["parsed_command"],
+        "api_response": result["api_response"]
+    })
+
+if __name__ == "__main__":
+    app.run(port=8888)

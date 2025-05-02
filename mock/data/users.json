@@ -1,0 +1,8 @@
+[
+  {
+    "id": "user1",
+    "email": "user@example.com",
+    "name": "Demo User",
+    "password_hash": "hashed_password123"
+  }
+]
