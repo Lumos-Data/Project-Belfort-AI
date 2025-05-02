@@ -8,8 +8,13 @@ from flask_cors import CORS
 
 
 app = Flask(__name__)
-CORS(app, resources={r"/*": {"origins": "*"}})
-# Create data directory if it doesn't exist
+CORS(
+    app,
+    resources={r"/*": {"origins": "http://localhost:5173"}},
+    supports_credentials=True,
+    allow_headers=["Content-Type", "Authorization"],
+    methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+)
 data_dir = os.path.join(os.path.dirname(__file__), "data")
 os.makedirs(data_dir, exist_ok=True)
 
@@ -114,6 +119,16 @@ def generate_timeline(days=30):
     return timeline
 
 
+@app.before_request
+def log_request():
+    print(f"\n--- INCOMING REQUEST ---")
+    print(f"METHOD: {request.method}")
+    print(f"PATH: {request.path}")
+    print(f"HEADERS:\n{dict(request.headers)}")
+    print(f"BODY:\n{request.get_data(as_text=True)}")
+    print(f"------------------------\n")
+
+
 # Authentication routes
 @app.route("/auth/register", methods=["POST"])
 def register():
@@ -159,6 +174,24 @@ def login():
             ), 200
 
     return jsonify({"error": "Invalid credentials"}), 401
+
+
+@app.route("/users/me", methods=["GET"])
+def get_user_profile():
+    # In a real app, decode token to get user ID
+    auth_header = request.headers.get("Authorization", "")
+    token = auth_header.replace("Bearer mock_token_", "").strip()
+    user_id = token or "user1"  # fallback for mock mode
+
+    users = read_data("users.json")
+    user = next((u for u in users if u["id"] == user_id), None)
+
+    if not user:
+        return jsonify({"error": "User not found"}), 404
+
+    return jsonify(
+        {"id": user["id"], "email": user["email"], "name": user["name"]}
+    ), 200
 
 
 # Transaction routes
@@ -453,4 +486,5 @@ def get_market_news():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    # bind to all interfaces on port 5001
+    app.run(host="0.0.0.0", port=5001, debug=True)
