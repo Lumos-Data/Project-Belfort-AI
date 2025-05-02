@@ -1,34 +1,48 @@
-import React, { useState, useMemo } from "react";
+// src/components/StockList.jsx
+import React from "react";
 import { ChevronUp, ChevronDown } from "lucide-react";
-import PropTypes from "prop-types";
+import useAppStore from "../store/useAppStore";
 
-/**
- * StockList
- * @param {Array} data - array of objects: { name, value, percentOfAssets, change }
- */
-export default function StockList({ data }) {
-  const [sortConfig, setSortConfig] = useState({
+export default function StockList() {
+  const { balance } = useAppStore();
+  const data =
+    balance?.invested_amount.map((i) => ({
+      name: i.product_id,
+      value: i.current_price,
+      percentOfAssets:
+        balance.invested_amount.reduce(
+          (sum, inv) => sum + inv.current_value,
+          0
+        ) > 0
+          ? (i.current_value /
+              balance.invested_amount.reduce(
+                (sum, inv) => sum + inv.current_value,
+                0
+              )) *
+            100
+          : 0,
+      change: ((i.current_price - i.purchase_price) / i.purchase_price) * 100,
+    })) || [];
+
+  const [sortConfig, setSortConfig] = React.useState({
     key: "change",
     direction: "desc",
   });
 
-  const sortedData = useMemo(() => {
+  const sortedData = React.useMemo(() => {
     const sortable = [...data];
-    sortable.sort((a, b) => {
-      const aVal = a[sortConfig.key];
-      const bVal = b[sortConfig.key];
-      if (aVal < bVal) return sortConfig.direction === "asc" ? -1 : 1;
-      if (aVal > bVal) return sortConfig.direction === "asc" ? 1 : -1;
-      return 0;
-    });
+    sortable.sort(
+      (a, b) =>
+        (a[sortConfig.key] - b[sortConfig.key]) *
+        (sortConfig.direction === "asc" ? 1 : -1)
+    );
     return sortable;
   }, [data, sortConfig]);
 
   const requestSort = (key) => {
     let direction = "desc";
-    if (sortConfig.key === key && sortConfig.direction === "desc") {
+    if (sortConfig.key === key && sortConfig.direction === "desc")
       direction = "asc";
-    }
     setSortConfig({ key, direction });
   };
 
@@ -46,37 +60,25 @@ export default function StockList({ data }) {
       <table className="min-w-full bg-white divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Name
-            </th>
-            <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Value
-            </th>
-            <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-              % of Assets
-            </th>
+            <th>Name</th>
+            <th className="text-right">Value</th>
+            <th className="text-right">% of Assets</th>
             <th
               onClick={() => requestSort("change")}
-              className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+              className="text-right cursor-pointer"
             >
               Change {getSortIndicator("change")}
             </th>
           </tr>
         </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
+        <tbody>
           {sortedData.map((item) => (
             <tr key={item.name}>
-              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                {item.name}
-              </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
-                ${item.value.toFixed(2)}
-              </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
-                {item.percentOfAssets.toFixed(2)}%
-              </td>
+              <td>{item.name}</td>
+              <td className="text-right">${item.value.toFixed(2)}</td>
+              <td className="text-right">{item.percentOfAssets.toFixed(2)}%</td>
               <td
-                className={`px-6 py-4 whitespace-nowrap text-sm font-semibold text-right ${
+                className={`text-right font-semibold ${
                   item.change >= 0 ? "text-green-600" : "text-red-600"
                 }`}
               >
@@ -90,14 +92,3 @@ export default function StockList({ data }) {
     </div>
   );
 }
-
-StockList.propTypes = {
-  data: PropTypes.arrayOf(
-    PropTypes.shape({
-      name: PropTypes.string.isRequired,
-      value: PropTypes.number.isRequired,
-      percentOfAssets: PropTypes.number.isRequired,
-      change: PropTypes.number.isRequired,
-    })
-  ).isRequired,
-};
