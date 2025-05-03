@@ -10,3 +10,4 @@ class Config:
     MAIL_PORT = 587
     MAIL_USE_TLS = True
     FEATURE_EMAIL = os.environ.get("FEATURE_EMAIL", False)
+    FETCH_INTERVAL_STOCKS = os.environ.get("FETCH_INTERVAL_STOCKS", 300)
