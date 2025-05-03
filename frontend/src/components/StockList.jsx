@@ -2,25 +2,17 @@
 import React from "react";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import useAppStore from "../store/useAppStore";
+import Card from "./Card";
 
 export default function StockList() {
   const { balance } = useAppStore();
+  const totalValue =
+    balance?.invested_amount.reduce((s, i) => s + i.current_value, 0) || 0;
   const data =
     balance?.invested_amount.map((i) => ({
       name: i.product_id,
       value: i.current_price,
-      percentOfAssets:
-        balance.invested_amount.reduce(
-          (sum, inv) => sum + inv.current_value,
-          0
-        ) > 0
-          ? (i.current_value /
-              balance.invested_amount.reduce(
-                (sum, inv) => sum + inv.current_value,
-                0
-              )) *
-            100
-          : 0,
+      percent: totalValue ? (i.current_value / totalValue) * 100 : 0,
       change: ((i.current_price - i.purchase_price) / i.purchase_price) * 100,
     })) || [];
 
@@ -28,67 +20,85 @@ export default function StockList() {
     key: "change",
     direction: "desc",
   });
-
-  const sortedData = React.useMemo(() => {
-    const sortable = [...data];
-    sortable.sort(
+  const sorted = React.useMemo(() => {
+    const arr = [...data];
+    arr.sort(
       (a, b) =>
         (a[sortConfig.key] - b[sortConfig.key]) *
         (sortConfig.direction === "asc" ? 1 : -1)
     );
-    return sortable;
+    return arr;
   }, [data, sortConfig]);
 
-  const requestSort = (key) => {
-    let direction = "desc";
-    if (sortConfig.key === key && sortConfig.direction === "desc")
-      direction = "asc";
-    setSortConfig({ key, direction });
-  };
+  const requestSort = (key) =>
+    setSortConfig((prev) => ({
+      key,
+      direction: prev.key === key && prev.direction === "desc" ? "asc" : "desc",
+    }));
 
-  const getSortIndicator = (key) => {
-    if (sortConfig.key !== key) return null;
-    return sortConfig.direction === "desc" ? (
-      <ChevronDown className="inline-block ml-1 h-4 w-4" />
-    ) : (
-      <ChevronUp className="inline-block ml-1 h-4 w-4" />
-    );
-  };
+  const indicator = (key) =>
+    sortConfig.key === key ? (
+      sortConfig.direction === "desc" ? (
+        <ChevronDown className="inline-block ml-1 h-4 w-4 text-gray-500" />
+      ) : (
+        <ChevronUp className="inline-block ml-1 h-4 w-4 text-gray-500" />
+      )
+    ) : null;
 
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full bg-white divide-y divide-gray-200">
+    <Card className="overflow-x-auto">
+      <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
-            <th>Name</th>
-            <th className="text-right">Value</th>
-            <th className="text-right">% of Assets</th>
+            {["Name", "Value", "% of Assets"].map((h, i) => (
+              <th
+                key={i}
+                className="px-4 py-3 text-sm font-medium text-gray-600 uppercase text-left"
+              >
+                {h}
+              </th>
+            ))}
             <th
               onClick={() => requestSort("change")}
-              className="text-right cursor-pointer"
+              className="px-4 py-3 text-sm font-medium text-gray-600 uppercase text-right cursor-pointer select-none"
             >
-              Change {getSortIndicator("change")}
+              Change {indicator("change")}
             </th>
           </tr>
         </thead>
-        <tbody>
-          {sortedData.map((item) => (
-            <tr key={item.name}>
-              <td>{item.name}</td>
-              <td className="text-right">${item.value.toFixed(2)}</td>
-              <td className="text-right">{item.percentOfAssets.toFixed(2)}%</td>
+        <tbody className="divide-y divide-gray-100">
+          {sorted.map((r, i) => (
+            <tr
+              key={r.name}
+              className={`${
+                i % 2 === 0 ? "bg-white" : "bg-gray-50"
+              } hover:bg-gray-100 transition-colors`}
+            >
+              <td className="px-4 py-3 text-sm font-semibold text-gray-800">
+                {r.name}
+              </td>
+              <td className="px-4 py-3 text-sm text-gray-700 text-right">
+                ${r.value.toFixed(2)}
+              </td>
+              <td className="px-4 py-3 text-sm text-gray-700 text-right">
+                {r.percent.toFixed(2)}%
+              </td>
               <td
-                className={`text-right font-semibold ${
-                  item.change >= 0 ? "text-green-600" : "text-red-600"
+                className={`px-4 py-3 text-sm font-semibold flex items-center justify-end ${
+                  r.change >= 0 ? "text-green-600" : "text-red-600"
                 }`}
               >
-                {item.change >= 0 ? "+" : ""}
-                {item.change.toFixed(2)}%
+                {r.change >= 0 ? (
+                  <ChevronUp className="mr-1 h-4 w-4" />
+                ) : (
+                  <ChevronDown className="mr-1 h-4 w-4" />
+                )}
+                {Math.abs(r.change).toFixed(2)}%
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </Card>
   );
 }
