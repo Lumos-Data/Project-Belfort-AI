@@ -1,42 +1,79 @@
-import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
+// src/components/PortfolioPieChart.jsx
+import React from "react";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
+import useAppStore from "../store/useAppStore";
+import Card from "./Card";
 
-const portfolioData = [
-  { name: "AAPL", value: 4000 },
-  { name: "TSLA", value: 3000 },
-  { name: "GOOGL", value: 2000 },
-  { name: "AMZN", value: 1000 },
+const COLORS = [
+  "#4F46E5",
+  "#10B981",
+  "#F59E0B",
+  "#EF4444",
+  "#3B82F6",
+  "#8B5CF6",
+  "#EC4899",
+  "#14B8A6",
+  "#F97316",
+  "#6366F1",
 ];
 
-const COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444"];
+export default function PortfolioPieChart() {
+  const { balance } = useAppStore();
+  const data =
+    balance?.invested_amount.map((item) => ({
+      name: item.product_id,
+      value: item.current_value,
+    })) || [];
 
-function PortfolioPieChart() {
   return (
-    <div class="bg-white rounded-xl shadow-md p-6 w-fit">
-      <h2 class="text-2xl font-semibold mb-4">Portfolio Allocation</h2>
-      <div class="flex justify-center items-center bg-gray-50 p-4 rounded-lg">
-        <PieChart width={400} height={250}>
-          <Pie
-            data={portfolioData}
-            dataKey="value"
-            nameKey="name"
-            cx="50%"
-            cy="50%"
-            outerRadius={80}
-            label
-          >
-            {portfolioData.map((entry, index) => (
-              <Cell
-                key={`cell-${index}`}
-                fill={COLORS[index % COLORS.length]}
-              />
-            ))}
-          </Pie>
-          <Tooltip />
-          <Legend verticalAlign="bottom" height={36} />
-        </PieChart>
+    <Card>
+      <h2 className="text-3xl font-bold text-gray-800 mb-6 text-center">
+        Portfolio Allocation
+      </h2>
+      <div className="bg-gray-50 p-4 rounded-lg" style={{ height: 320 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={data}
+              dataKey="value"
+              nameKey="name"
+              innerRadius={60}
+              outerRadius={100}
+              paddingAngle={3}
+              label={({ name, percent }) =>
+                `${name}: ${(percent * 100).toFixed(1)}%`
+              }
+              labelLine={false}
+            >
+              {data.map((_, i) => (
+                <Cell key={i} fill={COLORS[i % COLORS.length]} />
+              ))}
+            </Pie>
+            <Tooltip
+              formatter={(val) =>
+                new Intl.NumberFormat("en-US", {
+                  style: "currency",
+                  currency: "USD",
+                }).format(val)
+              }
+            />
+            <Legend
+              layout="horizontal"
+              verticalAlign="bottom"
+              align="center"
+              iconType="circle"
+              wrapperStyle={{ marginTop: 8 }}
+            />
+          </PieChart>
+        </ResponsiveContainer>
       </div>
-    </div>
+    </Card>
   );
 }
-
-export default PortfolioPieChart;

@@ -1,103 +1,104 @@
-import React, { useState, useMemo } from "react";
+// src/components/StockList.jsx
+import React from "react";
 import { ChevronUp, ChevronDown } from "lucide-react";
-import PropTypes from "prop-types";
+import useAppStore from "../store/useAppStore";
+import Card from "./Card";
 
-/**
- * StockList
- * @param {Array} data - array of objects: { name, value, percentOfAssets, change }
- */
-export default function StockList({ data }) {
-  const [sortConfig, setSortConfig] = useState({
+export default function StockList() {
+  const { balance } = useAppStore();
+  const totalValue =
+    balance?.invested_amount.reduce((s, i) => s + i.current_value, 0) || 0;
+  const data =
+    balance?.invested_amount.map((i) => ({
+      name: i.product_id,
+      value: i.current_price,
+      percent: totalValue ? (i.current_value / totalValue) * 100 : 0,
+      change: ((i.current_price - i.purchase_price) / i.purchase_price) * 100,
+    })) || [];
+
+  const [sortConfig, setSortConfig] = React.useState({
     key: "change",
     direction: "desc",
   });
-
-  const sortedData = useMemo(() => {
-    const sortable = [...data];
-    sortable.sort((a, b) => {
-      const aVal = a[sortConfig.key];
-      const bVal = b[sortConfig.key];
-      if (aVal < bVal) return sortConfig.direction === "asc" ? -1 : 1;
-      if (aVal > bVal) return sortConfig.direction === "asc" ? 1 : -1;
-      return 0;
-    });
-    return sortable;
+  const sorted = React.useMemo(() => {
+    const arr = [...data];
+    arr.sort(
+      (a, b) =>
+        (a[sortConfig.key] - b[sortConfig.key]) *
+        (sortConfig.direction === "asc" ? 1 : -1)
+    );
+    return arr;
   }, [data, sortConfig]);
 
-  const requestSort = (key) => {
-    let direction = "desc";
-    if (sortConfig.key === key && sortConfig.direction === "desc") {
-      direction = "asc";
-    }
-    setSortConfig({ key, direction });
-  };
+  const requestSort = (key) =>
+    setSortConfig((prev) => ({
+      key,
+      direction: prev.key === key && prev.direction === "desc" ? "asc" : "desc",
+    }));
 
-  const getSortIndicator = (key) => {
-    if (sortConfig.key !== key) return null;
-    return sortConfig.direction === "desc" ? (
-      <ChevronDown className="inline-block ml-1 h-4 w-4" />
-    ) : (
-      <ChevronUp className="inline-block ml-1 h-4 w-4" />
-    );
-  };
+  const indicator = (key) =>
+    sortConfig.key === key ? (
+      sortConfig.direction === "desc" ? (
+        <ChevronDown className="inline-block ml-1 h-4 w-4 text-gray-500" />
+      ) : (
+        <ChevronUp className="inline-block ml-1 h-4 w-4 text-gray-500" />
+      )
+    ) : null;
 
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full bg-white divide-y divide-gray-200">
+    <Card className="overflow-x-auto">
+      <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Name
-            </th>
-            <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Value
-            </th>
-            <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-              % of Assets
-            </th>
+            {["Name", "Value", "% of Assets"].map((h, i) => (
+              <th
+                key={i}
+                className="px-4 py-3 text-sm font-medium text-gray-600 uppercase text-left"
+              >
+                {h}
+              </th>
+            ))}
             <th
               onClick={() => requestSort("change")}
-              className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+              className="px-4 py-3 text-sm font-medium text-gray-600 uppercase text-right cursor-pointer select-none"
             >
-              Change {getSortIndicator("change")}
+              Change {indicator("change")}
             </th>
           </tr>
         </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
-          {sortedData.map((item) => (
-            <tr key={item.name}>
-              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                {item.name}
+        <tbody className="divide-y divide-gray-100">
+          {sorted.map((r, i) => (
+            <tr
+              key={r.name}
+              className={`${
+                i % 2 === 0 ? "bg-white" : "bg-gray-50"
+              } hover:bg-gray-100 transition-colors`}
+            >
+              <td className="px-4 py-3 text-sm font-semibold text-gray-800">
+                {r.name}
               </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
-                ${item.value.toFixed(2)}
+              <td className="px-4 py-3 text-sm text-gray-700 text-right">
+                ${r.value.toFixed(2)}
               </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
-                {item.percentOfAssets.toFixed(2)}%
+              <td className="px-4 py-3 text-sm text-gray-700 text-right">
+                {r.percent.toFixed(2)}%
               </td>
               <td
-                className={`px-6 py-4 whitespace-nowrap text-sm font-semibold text-right ${
-                  item.change >= 0 ? "text-green-600" : "text-red-600"
+                className={`px-4 py-3 text-sm font-semibold flex items-center justify-end ${
+                  r.change >= 0 ? "text-green-600" : "text-red-600"
                 }`}
               >
-                {item.change >= 0 ? "+" : ""}
-                {item.change.toFixed(2)}%
+                {r.change >= 0 ? (
+                  <ChevronUp className="mr-1 h-4 w-4" />
+                ) : (
+                  <ChevronDown className="mr-1 h-4 w-4" />
+                )}
+                {Math.abs(r.change).toFixed(2)}%
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </Card>
   );
 }
-
-StockList.propTypes = {
-  data: PropTypes.arrayOf(
-    PropTypes.shape({
-      name: PropTypes.string.isRequired,
-      value: PropTypes.number.isRequired,
-      percentOfAssets: PropTypes.number.isRequired,
-      change: PropTypes.number.isRequired,
-    })
-  ).isRequired,
-};
