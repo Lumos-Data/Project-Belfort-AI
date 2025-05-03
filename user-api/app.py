@@ -1,0 +1,52 @@
+from flask import Flask
+from flask_apscheduler import APScheduler
+from flask_jwt_extended import JWTManager
+from flask_sqlalchemy import SQLAlchemy
+from controllers.auth_controller import auth_controller
+from controllers.user_controller import user_controller
+from controllers.product_controller import product_controller
+from services.product_service import fetch_stock_data
+from config import Config
+from flask_mail import Mail
+from extensions import db
+from extensions import db
+
+app = Flask(__name__)
+app.config.from_object(Config)
+
+db.init_app(app)
+
+jwt = JWTManager(app) 
+mail = Mail(app)  
+
+scheduler = APScheduler()
+
+def initialize_scheduler(app):
+    scheduler.init_app(app)
+    scheduler.start()
+
+def wrap_cron_func():
+    with app.app_context():
+        fetch_stock_data()
+
+# Fetch Stock Updates (CRON Job)
+def configure_jobs():
+    scheduler.add_job(id='fetch_stock_data', func=wrap_cron_func, 
+                     trigger='interval', seconds=app.config.get('FETCH_INTERVAL_STOCKS'),
+                     misfire_grace_time=60)
+
+app.register_blueprint(auth_controller, url_prefix='/auth')
+app.register_blueprint(user_controller, url_prefix='/users')
+app.register_blueprint(product_controller, url_prefix='/products')
+
+if __name__ == '__main__':
+     with app.app_context():
+
+        initialize_scheduler(app)
+        configure_jobs()
+
+        # Setup
+        db.create_all()
+        
+        print('Scheduler started. Initial data fetch completed.')
+        app.run(debug=True)
