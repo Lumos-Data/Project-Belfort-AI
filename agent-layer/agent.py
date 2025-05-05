@@ -87,18 +87,32 @@ def call_api(state: AgentState) -> AgentState:
     except Exception as e:
         return {**state, "api_response": f"API call failed: {e}"}
 
-# Step 3: Add response to messages and return
+# Step 3: friendly response
 def respond_to_user(state: AgentState) -> dict:
     updated_messages = state.get("messages", []) + [
         HumanMessage(content=state["user_input"]),
         AIMessage(content=state["api_response"])
     ]
 
+    summary_prompt = f"""
+You are an AI assistant that just helped a user manage their portfolio.
+
+The user said:
+\"\"\"{state["user_input"]}\"\"\"
+
+The backend returned:
+\"\"\"{state["api_response"]}\"\"\"
+
+Write a helpful, conversational response, explaining what the portfolio change was. Be concise and clear.
+"""
+
+    summary = llm.invoke(summary_prompt)
+
     return {
         "user_input": state["user_input"],
-        "parsed_command": state.get("parsed_command", "N/A"),
-        "api_response": state["api_response"],
-        "messages": updated_messages,
+        "parsed_command": state.get("parsed_command"),
+        "api_response": summary.content,
+        "messages": updated_messages
     }
 
 # Build LangGraph
@@ -122,6 +136,7 @@ def handle_user_message(message: str, previous_messages: Optional[List[BaseMessa
         "parsed_command": None,
         "endpoint": None,
         "payload": None,
+        "method": None,
         "messages": previous_messages or [],
     }
     return agent_graph.invoke(initial_state)
