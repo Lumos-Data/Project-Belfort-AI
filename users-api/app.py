@@ -6,9 +6,13 @@ from controllers.user_controller import user_controller
 from config import Config
 from flask_mail import Mail
 from extensions import db
+from flask_cors import CORS  # Add this import
 
 app = Flask(__name__)
 app.config.from_object(Config)
+
+# Enable CORS
+CORS(app, resources={r"/*": {"origins": "*"}})  # For development only
 
 db.init_app(app)
 
