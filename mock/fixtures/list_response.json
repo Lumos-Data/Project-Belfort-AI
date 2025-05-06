@@ -1,0 +1,16 @@
+[
+  {
+    "id": "d290f1ee-6c54-4b01-90e6-d701748f0851",
+    "name": "Apple Inc.",
+    "current_value": 349.4,
+    "profit": 174.7,
+    "profit_pct": 100.0
+  },
+  {
+    "id": "4fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "name": "Microsoft Corp.",
+    "current_value": 167.45,
+    "profit": 0.0,
+    "profit_pct": 0.0
+  }
+]

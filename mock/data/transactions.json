@@ -1,0 +1,42 @@
+[
+  {
+    "id": "00023568-fc20-4b8a-951a-9d4badb320f4",
+    "user_id": "user1",
+    "type": "BUY",
+    "product_id": "AAPL",
+    "quantity": 5,
+    "price": 175.23,
+    "amount": 876.15,
+    "timestamp": "2025-04-23T15:13:56.348423"
+  },
+  {
+    "id": "3cd45967-8c4e-486e-988b-f7cb4eb3da22",
+    "user_id": "user1",
+    "type": "BUY",
+    "product_id": "AAPL",
+    "quantity": 5,
+    "price": 175.23,
+    "amount": 876.15,
+    "timestamp": "2025-04-23T15:19:59.469953"
+  },
+  {
+    "id": "27ab3b19-1980-4db1-9df5-4486ffc8758f",
+    "user_id": "user1",
+    "type": "BUY",
+    "product_id": "AAPL",
+    "quantity": 5,
+    "price": 175.23,
+    "amount": 876.15,
+    "timestamp": "2025-04-23T15:22:38.481783"
+  },
+  {
+    "id": "079dff44-9c31-4c2c-a0b0-dbbc9261179c",
+    "user_id": "user1",
+    "type": "SELL",
+    "product_id": "AAPL",
+    "quantity": 10,
+    "price": 175.23,
+    "amount": 1752.3,
+    "timestamp": "2025-04-23T15:24:25.848759"
+  }
+]

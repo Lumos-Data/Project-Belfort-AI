@@ -1,36 +1,75 @@
+// src/pages/Dashboard.jsx
+import React, { useEffect } from "react";
 import "../styles/index.css";
+import useAppStore from "../store/useAppStore";
+
+import PortfolioStats from "../components/PortfolioStats";
 import PerformanceChart from "../components/PerformanceChart";
 import PortfolioPieChart from "../components/PortfolioPieChart";
-import PortfolioStats from "../components/PortfolioStats";
 import StockList from "../components/StockList";
+import RecentTransactions from "../components/Transactions";
 
-function Dashboard() {
-  const sampleData = [
-    { name: "AAPL", value: 172.43, percentOfAssets: 25.4, change: 1.27 },
-    { name: "SPY", value: 450.12, percentOfAssets: 60.2, change: -0.32 },
-    // Add more tickers as needed
-  ];
+export default function Dashboard() {
+  const {
+    balance,
+    fetchBalance,
+    fetchProducts,
+    fetchTransactions,
+    fetchNews,
+    news,
+  } = useAppStore();
+
+  useEffect(() => {
+    fetchBalance().catch(console.error);
+    fetchProducts().catch(console.error);
+    fetchTransactions().catch(console.error);
+    fetchNews().catch(console.error);
+  }, []);
 
   return (
-    <div className="p-6 bg-gray-100 min-h-screen">
-      <h1 className="text-3xl font-bold mb-6">Dashboard</h1>
-
-      <div className="mb-6">
+    <div className="p-6 bg-gray-50 min-h-screen space-y-8">
+      <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+      <section>
         <PortfolioStats />
-      </div>
-
-      <div className="flex flex-col md:flex-row gap-6 mb-6">
-        <PerformanceChart />
+      </section>
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <PerformanceChart
+          symbol={balance?.invested_amount?.[0]?.product_id || "AAPL"}
+        />
         <PortfolioPieChart />
-      </div>
-
-      {/* Stock list section */}
-      <div className="bg-white rounded-lg shadow p-4">
-        <h2 className="text-2xl font-semibold mb-4">Holdings</h2>
-        <StockList data={sampleData} />
-      </div>
+      </section>
+      <section className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <StockList />
+        <RecentTransactions count={5} />
+      </section>
+      <section>
+        <div className="space-y-4">
+          <h2 className="text-2xl font-semibold text-gray-800">Market News</h2>
+          <ul className="space-y-3">
+            {news.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-blue-600 hover:underline"
+                >
+                  {item.title}
+                </a>
+                <p className="text-sm text-gray-700">{item.description}</p>
+                <p className="text-xs text-gray-500">
+                  {item.source} &bull;{" "}
+                  {new Date(item.date).toLocaleDateString(undefined, {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </div>
   );
 }
-
-export default Dashboard;
