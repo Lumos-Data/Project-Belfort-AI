@@ -5,6 +5,7 @@ import SideNavBar from "./components/SideNavBar";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import NotFound from './pages/NotFound';
+import ChatPage from "./pages/ChatPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./state/AuthContext";
 
@@ -25,7 +26,6 @@ const Home = () => (
     Home Page
   </div>
 );
-const Chat = () => <div>Chat Page</div>;
 const Portfolio = () => <div>Portfolio Page</div>;
 const StockDetails = () => <div>Stock Details Page</div>;
 
@@ -43,7 +43,7 @@ function App() {
               {/* Protected routes */}
               <Route element={<ProtectedRoute />}>
                 <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/chat" element={<Chat />} />
+                <Route path="/chat" element={<ChatPage />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/portfolio" element={<Portfolio />} />
                 <Route path="/stocks/:symbol" element={<StockDetails />} />

@@ -1,9 +1,13 @@
 from flask import Flask, request, jsonify
 from agent import handle_user_message
 from langchain_core.messages import BaseMessage
+from flask_cors import CORS  # Add this import
 import uuid
 
 app = Flask(__name__)
+
+# Enable CORS
+CORS(app, resources={r"/*": {"origins": "*"}})  # For development only
 
 # Session memory store: session_id → list of messages
 session_store: dict[str, list[BaseMessage]] = {}
