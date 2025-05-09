@@ -9,10 +9,14 @@ from services.product_service import fetch_stock_data
 from config import Config
 from flask_mail import Mail
 from extensions import db
+from flask_cors import CORS  # Add this import
 from extensions import db
 
 app = Flask(__name__)
 app.config.from_object(Config)
+
+# Enable CORS
+CORS(app, resources={r"/*": {"origins": "*"}})  # For development only
 
 db.init_app(app)
 
