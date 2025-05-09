@@ -1,21 +1,12 @@
-// src/components/ProtectedRoute.jsx
-import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from '../state/AuthContext';
+import { Navigate, Outlet } from "react-router-dom";
+import { useAuth } from "../state/AuthContext.jsx";
 
 const ProtectedRoute = () => {
   const { user, loading } = useAuth();
 
-  // Show loading state while checking authentication
-  if (loading) {
-    return <div className="loading">Loading...</div>;
-  }
+  if (loading) return <div>Loading...</div>;
+  if (!user) return <Navigate to="/login" replace />;
 
-  // Redirect to login if not authenticated
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  // Render the child routes
   return <Outlet />;
 };
 

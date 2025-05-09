@@ -2,7 +2,7 @@ import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 
 // Putting this here for the time being
-const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:5001";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 // Create axios instance with base configuration
 const api = axios.create({
