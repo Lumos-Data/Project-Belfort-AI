@@ -486,5 +486,5 @@ def get_market_news():
 
 
 if __name__ == "__main__":
-    # bind to all interfaces on port 5001
-    app.run(host="0.0.0.0", port=5001, debug=True)
+    # bind to all interfaces on port 8000
+    app.run(host="0.0.0.0", port=8000, debug=True)

@@ -1,78 +1,41 @@
 // src/state/AuthContext.jsx
-import { createContext, useContext, useState, useEffect } from 'react';
-import { jwtDecode } from 'jwt-decode';
-import { login as loginService, logout as logoutService, isAuthenticated, getUserInfo } from '../services/authService';
+import { createContext, useContext, useEffect } from "react";
+import { useKeycloak } from "@react-keycloak/web";
 
-const AuthContext = createContext(null);
+const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { keycloak, initialized } = useKeycloak();
+  const loading = !initialized;
+  const user = keycloak?.authenticated ? keycloak.tokenParsed : null;
 
-  // Load user data on initial mount
+  // wrap keycloak.login() and logout()
+  const login = () => keycloak.login();
+  const logout = () => keycloak.logout();
+
   useEffect(() => {
-    const initAuth = async () => {
-      try {
-        if (isAuthenticated()) {
-          const token = localStorage.getItem('accessToken');
-          const decoded = jwtDecode(token);
-          
-          // Fetch user profile
-          const userProfile = await getUserInfo();
-          setUser({ id: decoded.sub, ...userProfile });
-        }
-      } catch (err) {
-        console.error('Auth initialization error:', err);
-        logoutService();
-      } finally {
-        setLoading(false);
-      }
-    };
+    console.log("isLoading:", loading);
+    console.log("authState:", user);
+  }, [loading, user]);
 
-    initAuth();
-  }, []);
-
-  const login = async (email, password) => {
-    setLoading(true);
-    setError(null);
-    
-    try {
-      const result = await loginService(email, password);
-      const userProfile = await getUserInfo();
-      setUser({ id: result.user.sub, ...userProfile });
-      return true;
-    } catch (err) {
-      setError(err.message || 'Login failed');
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const logout = () => {
-    logoutService();
-    setUser(null);
-  };
-
-  const value = {
-    user,
-    loading,
-    error,
-    login,
-    logout,
-    isAuthenticated: !!user
-  };
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider
+      value={{
+        keycloak,
+        user,
+        loading,
+        login,
+        logout,
+        error: null, // you can wire in keycloak.authError if you like
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 };
 
 export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used within an AuthProvider");
+  return ctx;
 };
-
-export default AuthContext;
