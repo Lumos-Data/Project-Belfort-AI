@@ -1,0 +1,38 @@
+# .github/workflows/dev-test.yml
+name: Build Monorepo (Local Style)
+
+on:
+  workflow_dispatch:   # manual run
+  push:
+    branches: [ "**" ] # any branch
+
+env:
+  VITE_API_URL: ${{ secrets.VITE_API_URL }}
+  KC_CLIENT_SECRET: ${{ secrets.KC_CLIENT_SECRET }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: ⬇️ Checkout code
+        uses: actions/checkout@v3
+
+      - name: 📝 Create frontend .env
+        run: |
+          echo "VITE_API_URL=${VITE_API_URL}" > frontend/.env
+
+      - name: 📝 Create backend .env
+        run: |
+          echo "KC_CLIENT_SECRET=${KC_CLIENT_SECRET}" > mock/.env
+          echo "KC_ISSUER=http://keycloak:8080/realms/belfort-agent" >> mock/.env
+          echo "KC_AUDIENCE=backend" >> mock/.env
+
+      - name: 🐳 Set up Docker
+        uses: docker/setup-buildx-action@v2
+
+      - name: 🔨 Build containers
+        run: docker compose build
+
+      - name: ✅ Smoke test (optional)
+        run: docker compose up -d && sleep 5 && curl -f http://localhost:8000/products || exit 1
