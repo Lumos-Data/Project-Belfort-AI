@@ -5,6 +5,7 @@ from flask_sqlalchemy import SQLAlchemy
 from controllers.auth_controller import auth_controller
 from controllers.user_controller import user_controller
 from controllers.product_controller import product_controller
+from controllers.transaction_controller import transaction_controller
 from services.product_service import fetch_stock_data
 from config import Config
 from flask_mail import Mail
@@ -42,6 +43,7 @@ def configure_jobs():
 app.register_blueprint(auth_controller, url_prefix='/auth')
 app.register_blueprint(user_controller, url_prefix='/users')
 app.register_blueprint(product_controller, url_prefix='/products')
+app.register_blueprint(transaction_controller, url_prefix='/transactions')
 
 if __name__ == '__main__':
      with app.app_context():
@@ -51,6 +53,9 @@ if __name__ == '__main__':
 
         # Setup
         db.create_all()
+
+        # Initial Run (update stocks DB)
+        wrap_cron_func()
         
         print('Scheduler started. Initial data fetch completed.')
         app.run(debug=True)
