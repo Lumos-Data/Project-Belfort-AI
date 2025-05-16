@@ -1,0 +1,9 @@
+Flask
+Flask-CORS
+Flask-SQLAlchemy
+python-keycloak
+Flask-APScheduler
+psycopg2-binary
+passlib
+yfinance
+python-dotenv

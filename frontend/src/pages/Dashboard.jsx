@@ -42,34 +42,6 @@ export default function Dashboard() {
         <StockList />
         <RecentTransactions count={5} />
       </section>
-      <section>
-        <div className="space-y-4">
-          <h2 className="text-2xl font-semibold text-gray-800">Market News</h2>
-          <ul className="space-y-3">
-            {news.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-medium text-blue-600 hover:underline"
-                >
-                  {item.title}
-                </a>
-                <p className="text-sm text-gray-700">{item.description}</p>
-                <p className="text-xs text-gray-500">
-                  {item.source} &bull;{" "}
-                  {new Date(item.date).toLocaleDateString(undefined, {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
     </div>
   );
 }

@@ -2,64 +2,62 @@
 import { create } from "zustand";
 import api from "../api";
 
-const useAppStore = create((set) => ({
+const useAppStore = create((set, get) => ({
   user: null,
   accessToken: null,
   products: [],
-  balance: null,
   transactions: [],
-  news: [],
+  loading: false,
+  error: null,
 
-  login: async (email, password) => {
-    try {
-      const res = await api.post("/auth/login", { email, password });
-      set({ accessToken: res.data.access_token });
-      return true;
-    } catch (err) {
-      console.error(err);
-      return false;
-    }
+  // You must obtain the token from Keycloak via frontend SDK
+  setAccessToken: async (token) => {
+    api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+    set({ accessToken: token, error: null });
+    await get().verifyUser();
   },
 
-  fetchProducts: async () => {
-    try {
-      const res = await api.get("/products");
-      set({ products: res.data });
-    } catch (err) {
-      console.error(err);
-    }
-  },
-
-  fetchBalance: async () => {
-    console.log("🛰  store.fetchBalance called");
-
+  // Verify token & get user ID from /auth/verify
+  verifyUser: async () => {
     set({ loading: true, error: null });
     try {
-      const res = await api.get("/balance");
-      set({ balance: res.data });
+      const res = await api.get("/auth/verify");
+      set({
+        user: { id: res.data.user_id },
+      });
     } catch (err) {
-      console.error("fetchBalance failed", err);
-      set({ error: "Could not load balance" });
+      console.error("🔥 verifyUser error:", err);
+      set({ error: "Invalid token" });
     } finally {
       set({ loading: false });
     }
   },
 
-  fetchTransactions: async () => {
+  // — Products listing (public)
+  fetchProducts: async () => {
+    set({ loading: true, error: null });
     try {
-      const res = await api.get("/transactions");
-      set({ transactions: res.data });
+      const res = await api.get("/products");
+      set({ products: res.data });
     } catch (err) {
-      console.error(err);
+      console.error("🔥 fetchProducts error:", err);
+      set({ error: "Could not load products" });
+    } finally {
+      set({ loading: false });
     }
   },
 
-  fetchNews: async () => {
+  // — Transactions (if backend exists)
+  fetchTransactions: async () => {
+    set({ loading: true, error: null });
     try {
-      const res = await api.get("/market/news");
-      set({ news: res.data });
+      const res = await api.get("/transactions"); // make sure backend implements it
+      set({ transactions: res.data });
     } catch (err) {
-      console.error(err);
+      console.error("🔥 fetchTransactions error:", err);
+      set({ error: "Could not load transactions" });
+    } finally {
+      set({ loading: false });
     }
   },
 }));
