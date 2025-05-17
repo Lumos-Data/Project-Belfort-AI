@@ -297,7 +297,6 @@ def get_historic_user_portfolio(user_id, from_date, to_date):
             for product_id, prices in purchase_prices.items():
                 if prices:
                     avg_prices[product_id] = sum(prices) / len(prices)
-                    print(f"day {current_date}, product {product_id}, quantity {len(prices)}")
             
             portfolio_items = []
             total_portfolio_value = 0
