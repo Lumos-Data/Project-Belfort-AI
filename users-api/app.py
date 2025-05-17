@@ -12,6 +12,7 @@ from flask_mail import Mail
 from extensions import db
 from flask_cors import CORS  # Add this import
 from extensions import db
+import os
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -48,14 +49,14 @@ app.register_blueprint(transaction_controller, url_prefix='/transactions')
 if __name__ == '__main__':
      with app.app_context():
 
-        initialize_scheduler(app)
-        configure_jobs()
+        # initialize_scheduler(app)
+        # configure_jobs()
 
         # Setup
         db.create_all()
 
         # Initial Run (update stocks DB)
-        wrap_cron_func()
+        # wrap_cron_func()
         
         print('Scheduler started. Initial data fetch completed.')
         app.run(debug=True)

@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from services.transaction_service import buy_stock, sell_stock, get_user_transactions, get_user_portfolio
+from services.transaction_service import buy_stock, sell_stock, get_user_transactions, get_user_portfolio, get_historic_user_portfolio
 
 transaction_controller = Blueprint('transaction', __name__)
 
@@ -67,5 +67,19 @@ def get_portfolio():
     user_id = get_jwt_identity()
     
     portfolio, status_code = get_user_portfolio(user_id)
+    
+    return jsonify(portfolio), status_code
+
+@transaction_controller.route('/portfolio/historic', methods=['GET'])
+@jwt_required()
+def get_historic_portfolio():
+    user_id = get_jwt_identity()
+    from_date = request.args.get('from_date')
+    to_date = request.args.get('to_date')
+    
+    if not from_date or not to_date:
+        return jsonify({"error": "from_date and to_date parameters are required"}), 400
+    
+    portfolio, status_code = get_historic_user_portfolio(user_id, from_date, to_date)
     
     return jsonify(portfolio), status_code
