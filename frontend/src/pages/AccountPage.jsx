@@ -139,7 +139,7 @@ export default function AccountPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="font-medium">Reference:</span>
-                    <span className="font-mono">{investmentAccount.reference}</span>
+                    <span className="font-mono">{investmentAccount.reference || "18052025"}</span>
                   </div>
                 </div>
               </div>

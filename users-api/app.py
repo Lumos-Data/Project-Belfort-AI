@@ -50,13 +50,23 @@ if __name__ == '__main__':
      with app.app_context():
 
         # initialize_scheduler(app)
-        # configure_jobs()
+        configure_jobs()
 
         # Setup
         db.create_all()
 
         # Initial Run (update stocks DB)
-        # wrap_cron_func()
+        wrap_cron_func()
         
         print('Scheduler started. Initial data fetch completed.')
         app.run(debug=True)
+
+        # add mock data
+        sql_file_path = os.path.join(os.path.dirname(__file__), 'sql', 'mock.sql')
+        with open(sql_file_path, 'r') as file:
+            sql_statements = file.read()
+        from sqlalchemy import text
+        for statement in sql_statements.strip().split(';'):
+            if statement.strip(): 
+                db.session.execute(text(statement))
+        db.session.commit()

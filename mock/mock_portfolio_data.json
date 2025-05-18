@@ -1,0 +1,299 @@
+{
+  "user": {
+    "id": 1,
+    "email": "portfolio_test@example.com",
+    "password": "password123",
+    "balance": 1186.4599999999998
+  },
+  "products": [
+    {
+      "id": 1,
+      "symbol": "AAPL",
+      "company_name": "Apple Inc.",
+      "current_price": 183.5
+    },
+    {
+      "id": 2,
+      "symbol": "MSFT",
+      "company_name": "Microsoft Corporation",
+      "current_price": 405.32
+    },
+    {
+      "id": 3,
+      "symbol": "GOOGL",
+      "company_name": "Alphabet Inc.",
+      "current_price": 173.98
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "product_id": 1,
+      "transaction_type": "buy",
+      "quantity": 10,
+      "price_per_unit": 180.0,
+      "total_amount": 1800.0,
+      "timestamp": "2025-05-10T10:39:47.940640"
+    },
+    {
+      "id": 2,
+      "user_id": 1,
+      "product_id": 2,
+      "transaction_type": "buy",
+      "quantity": 10,
+      "price_per_unit": 393.31,
+      "total_amount": 3933.1,
+      "timestamp": "2025-05-10T10:46:47.940640"
+    },
+    {
+      "id": 3,
+      "user_id": 1,
+      "product_id": 3,
+      "transaction_type": "buy",
+      "quantity": 9,
+      "price_per_unit": 175.64,
+      "total_amount": 1580.7599999999998,
+      "timestamp": "2025-05-10T10:09:47.940640"
+    },
+    {
+      "id": 4,
+      "user_id": 1,
+      "product_id": 1,
+      "transaction_type": "sell",
+      "quantity": 3,
+      "price_per_unit": 181.49,
+      "total_amount": 544.47,
+      "timestamp": "2025-05-12T14:31:47.940640"
+    },
+    {
+      "id": 5,
+      "user_id": 1,
+      "product_id": 2,
+      "transaction_type": "buy",
+      "quantity": 5,
+      "price_per_unit": 408.83,
+      "total_amount": 2044.1499999999999,
+      "timestamp": "2025-05-14T11:04:47.940640"
+    }
+  ],
+  "user_products": [
+    {
+      "id": 4,
+      "user_id": 1,
+      "product_id": 1,
+      "purchase_price": 180.0,
+      "purchase_date": "2025-05-10T10:39:47.940640"
+    },
+    {
+      "id": 5,
+      "user_id": 1,
+      "product_id": 1,
+      "purchase_price": 180.0,
+      "purchase_date": "2025-05-10T10:39:47.940640"
+    },
+    {
+      "id": 6,
+      "user_id": 1,
+      "product_id": 1,
+      "purchase_price": 180.0,
+      "purchase_date": "2025-05-10T10:39:47.940640"
+    },
+    {
+      "id": 7,
+      "user_id": 1,
+      "product_id": 1,
+      "purchase_price": 180.0,
+      "purchase_date": "2025-05-10T10:39:47.940640"
+    },
+    {
+      "id": 8,
+      "user_id": 1,
+      "product_id": 1,
+      "purchase_price": 180.0,
+      "purchase_date": "2025-05-10T10:39:47.940640"
+    },
+    {
+      "id": 9,
+      "user_id": 1,
+      "product_id": 1,
+      "purchase_price": 180.0,
+      "purchase_date": "2025-05-10T10:39:47.940640"
+    },
+    {
+      "id": 10,
+      "user_id": 1,
+      "product_id": 1,
+      "purchase_price": 180.0,
+      "purchase_date": "2025-05-10T10:39:47.940640"
+    },
+    {
+      "id": 11,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 393.31,
+      "purchase_date": "2025-05-10T10:46:47.940640"
+    },
+    {
+      "id": 12,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 393.31,
+      "purchase_date": "2025-05-10T10:46:47.940640"
+    },
+    {
+      "id": 13,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 393.31,
+      "purchase_date": "2025-05-10T10:46:47.940640"
+    },
+    {
+      "id": 14,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 393.31,
+      "purchase_date": "2025-05-10T10:46:47.940640"
+    },
+    {
+      "id": 15,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 393.31,
+      "purchase_date": "2025-05-10T10:46:47.940640"
+    },
+    {
+      "id": 16,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 393.31,
+      "purchase_date": "2025-05-10T10:46:47.940640"
+    },
+    {
+      "id": 17,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 393.31,
+      "purchase_date": "2025-05-10T10:46:47.940640"
+    },
+    {
+      "id": 18,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 393.31,
+      "purchase_date": "2025-05-10T10:46:47.940640"
+    },
+    {
+      "id": 19,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 393.31,
+      "purchase_date": "2025-05-10T10:46:47.940640"
+    },
+    {
+      "id": 20,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 393.31,
+      "purchase_date": "2025-05-10T10:46:47.940640"
+    },
+    {
+      "id": 21,
+      "user_id": 1,
+      "product_id": 3,
+      "purchase_price": 175.64,
+      "purchase_date": "2025-05-10T10:09:47.940640"
+    },
+    {
+      "id": 22,
+      "user_id": 1,
+      "product_id": 3,
+      "purchase_price": 175.64,
+      "purchase_date": "2025-05-10T10:09:47.940640"
+    },
+    {
+      "id": 23,
+      "user_id": 1,
+      "product_id": 3,
+      "purchase_price": 175.64,
+      "purchase_date": "2025-05-10T10:09:47.940640"
+    },
+    {
+      "id": 24,
+      "user_id": 1,
+      "product_id": 3,
+      "purchase_price": 175.64,
+      "purchase_date": "2025-05-10T10:09:47.940640"
+    },
+    {
+      "id": 25,
+      "user_id": 1,
+      "product_id": 3,
+      "purchase_price": 175.64,
+      "purchase_date": "2025-05-10T10:09:47.940640"
+    },
+    {
+      "id": 26,
+      "user_id": 1,
+      "product_id": 3,
+      "purchase_price": 175.64,
+      "purchase_date": "2025-05-10T10:09:47.940640"
+    },
+    {
+      "id": 27,
+      "user_id": 1,
+      "product_id": 3,
+      "purchase_price": 175.64,
+      "purchase_date": "2025-05-10T10:09:47.940640"
+    },
+    {
+      "id": 28,
+      "user_id": 1,
+      "product_id": 3,
+      "purchase_price": 175.64,
+      "purchase_date": "2025-05-10T10:09:47.940640"
+    },
+    {
+      "id": 29,
+      "user_id": 1,
+      "product_id": 3,
+      "purchase_price": 175.64,
+      "purchase_date": "2025-05-10T10:09:47.940640"
+    },
+    {
+      "id": 30,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 408.83,
+      "purchase_date": "2025-05-14T11:04:47.940640"
+    },
+    {
+      "id": 31,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 408.83,
+      "purchase_date": "2025-05-14T11:04:47.940640"
+    },
+    {
+      "id": 32,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 408.83,
+      "purchase_date": "2025-05-14T11:04:47.940640"
+    },
+    {
+      "id": 33,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 408.83,
+      "purchase_date": "2025-05-14T11:04:47.940640"
+    },
+    {
+      "id": 34,
+      "user_id": 1,
+      "product_id": 2,
+      "purchase_price": 408.83,
+      "purchase_date": "2025-05-14T11:04:47.940640"
+    }
+  ]
+}

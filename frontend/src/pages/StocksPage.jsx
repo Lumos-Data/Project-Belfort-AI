@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Search, Filter } from "lucide-react";
+import { Search, Filter, X } from "lucide-react";
 import useAppStore from "../store/useAppStore";
 import Card from "../components/Card";
 import StockPerformanceChart from "../components/StockPerformanceChart";
@@ -13,6 +13,8 @@ export default function StocksPage() {
   const [stockHistory, setStockHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [showConsentModal, setShowConsentModal] = useState(false);
+  const [transactionType, setTransactionType] = useState("");
 
   const sectors = React.useMemo(() => {
     const sectorSet = new Set();
@@ -91,32 +93,115 @@ export default function StocksPage() {
 
   const handleBuyStock = async () => {
     if (!selectedStock || quantity <= 0) return;
-    
-    try {
-      const { buyStock } = useAppStore.getState();
-      await buyStock(selectedStock.symbol, quantity);
-      fetchProducts();
-    } catch (error) {
-      console.error("Failed to buy stock:", error);
-      alert(`Failed to buy stock: ${error.message || 'Unknown error'}`);
-    }
+    setTransactionType("buy");
+    setShowConsentModal(true);
   };
 
   const handleSellStock = async () => {
     if (!selectedStock || quantity <= 0) return;
-    
+    setTransactionType("sell");
+    setShowConsentModal(true);
+  };
+  
+  const executeTransaction = async () => {
     try {
-      const { sellStock } = useAppStore.getState();
-      await sellStock(selectedStock.symbol, quantity);
+      if (transactionType === "buy") {
+        const { buyStock } = useAppStore.getState();
+        await buyStock(selectedStock.symbol, quantity);
+      } else if (transactionType === "sell") {
+        const { sellStock } = useAppStore.getState();
+        await sellStock(selectedStock.symbol, quantity);
+      }
       fetchProducts();
+      setShowConsentModal(false);
     } catch (error) {
-      console.error("Failed to sell stock:", error);
-      alert(`Failed to sell stock: ${error.message || 'Unknown error'}`);
+      console.error(`Failed to ${transactionType} stock:`, error);
+      alert(`Failed to ${transactionType} stock: ${error.message || 'Unknown error'}`);
+      setShowConsentModal(false);
     }
   };
 
   return (
     <div className="p-6 bg-gray-50 min-h-screen space-y-8">
+      {showConsentModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-2xl font-bold text-gray-900">
+                Confirm {transactionType === "buy" ? "Purchase" : "Sale"}
+              </h2>
+              <button 
+                onClick={() => setShowConsentModal(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                <X className="h-6 w-6" />
+              </button>
+            </div>
+            
+            <div className="border-t border-b border-gray-200 py-4 my-4">
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                  <p className="text-sm text-gray-600">Company</p>
+                  <p className="font-semibold">{selectedStock?.company_name} ({selectedStock?.symbol})</p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Price per share</p>
+                  <p className="font-semibold">{formatCurrency(selectedStock?.current_price)}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Quantity</p>
+                  <p className="font-semibold">{quantity}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Total amount</p>
+                  <p className="font-semibold">{formatCurrency(selectedStock?.current_price * quantity)}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Taxes</p>
+                  <p className="font-semibold">0%</p>
+                </div>
+              </div>
+              
+              <div className="bg-gray-50 p-4 rounded-lg mb-4">
+                <h3 className="font-medium mb-2">Terms and Conditions</h3>
+                <div className="text-sm text-gray-700 h-40 overflow-y-auto p-2 border border-gray-200 rounded bg-white">
+                  <p className="mb-2">By proceeding with this transaction, you acknowledge and agree to the following:</p>
+                  <ol className="list-decimal pl-5 space-y-2">
+                    <li>This transaction is final and cannot be reversed once confirmed.</li>
+                    <li>You understand the risks associated with stock market investments, including the potential for loss of principal.</li>
+                    <li>The price shown is current as of this moment and may fluctuate before the transaction is completed.</li>
+                    <li>No taxes will be charged on this transaction (0% tax rate).</li>
+                    <li>This transaction is subject to availability and market conditions.</li>
+                    <li>You have conducted your own research and due diligence regarding this investment.</li>
+                    <li>This platform does not provide investment advice, and this transaction is executed solely based on your decision.</li>
+                    <li>All applicable market rules and regulations apply to this transaction.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex justify-end space-x-3">
+              <button
+                onClick={() => setShowConsentModal(false)}
+                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={executeTransaction}
+                className={`px-4 py-2 rounded-md text-white font-medium ${
+                  transactionType === "buy" 
+                    ? "bg-green-600 hover:bg-green-700" 
+                    : "bg-red-600 hover:bg-red-700"
+                }`}
+              >
+                {transactionType === "buy" ? "Confirm Purchase" : "Confirm Sale"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold text-gray-900">Stocks</h1>
       </div>
@@ -203,7 +288,6 @@ export default function StocksPage() {
           </Card>
         </div>
 
-        {/* Stock Details and Chart */}
         <div className="lg:col-span-2">
           {selectedStock ? (
             <>
