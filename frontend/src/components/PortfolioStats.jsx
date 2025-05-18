@@ -5,12 +5,11 @@ import useAppStore from "../store/useAppStore";
 export default function PortfolioStats() {
   const { balance } = useAppStore();
 
-  const totalInvested = useMemo(
-    () =>
-      balance?.invested_amount.reduce((sum, i) => sum + i.current_value, 0) ||
-      0,
-    [balance]
-  );
+  const totalInvested = useMemo(() => {
+    const invested = balance?.invested_amount ?? [];
+    return invested.reduce((sum, item) => sum + item.current_value, 0);
+  }, [balance]);
+
   const cash = balance?.cash_amount || 0;
   const total = cash + totalInvested;
 

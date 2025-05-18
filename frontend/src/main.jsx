@@ -1,17 +1,32 @@
-import { StrictMode } from "react";
+import React, { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./styles/index.css";
 import App from "./App.jsx";
+import AuthProvider from "./state/AuthContext.jsx";
 import keycloak from "./keycloak.jsx";
-import { ReactKeycloakProvider } from "@react-keycloak/web";
-import { AuthProvider } from "./state/AuthContext.jsx";
+import "./styles/index.css";
 
-createRoot(document.getElementById("root")).render(
-  <ReactKeycloakProvider authClient={keycloak}>
-    <AuthProvider>
+const root = createRoot(document.getElementById("root"));
+
+// Kick off a HARD login if not already authenticated
+keycloak
+  .init({ onLoad: "login-required", checkLoginIframe: false })
+  .then((authenticated) => {
+    if (!authenticated) {
+      // Shouldn’t happen because login-required forces auth,
+      // but belt-and-braces:
+      keycloak.login();
+      return;
+    }
+
+    // Mount React only **after** Keycloak is ready
+    root.render(
       <StrictMode>
-        <App />
+        <AuthProvider keycloak={keycloak}>
+          <App />
+        </AuthProvider>
       </StrictMode>
-    </AuthProvider>
-  </ReactKeycloakProvider>
-);
+    );
+  })
+  .catch((err) => {
+    console.error("Keycloak init failed:", err);
+  });

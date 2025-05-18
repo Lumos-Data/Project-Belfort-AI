@@ -6,15 +6,21 @@ import Card from "./Card";
 
 export default function StockList() {
   const { balance } = useAppStore();
-  const totalValue =
-    balance?.invested_amount.reduce((s, i) => s + i.current_value, 0) || 0;
-  const data =
-    balance?.invested_amount.map((i) => ({
-      name: i.product_id,
-      value: i.current_price,
-      percent: totalValue ? (i.current_value / totalValue) * 100 : 0,
-      change: ((i.current_price - i.purchase_price) / i.purchase_price) * 100,
-    })) || [];
+
+  const invested = balance?.invested_amount ?? [];
+
+  const totalValue = invested.reduce(
+    (sum, item) => sum + item.current_value,
+    0
+  );
+
+  const data = invested.map((item) => ({
+    name: item.product_id,
+    value: item.current_price,
+    percent: totalValue ? (item.current_value / totalValue) * 100 : 0,
+    change:
+      ((item.current_price - item.purchase_price) / item.purchase_price) * 100,
+  }));
 
   const [sortConfig, setSortConfig] = React.useState({
     key: "change",

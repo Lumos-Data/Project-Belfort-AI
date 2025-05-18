@@ -3,7 +3,16 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:24.0.1
     container_name: keycloak
-    command: start-dev
+    command: >
+      start-dev
+      --hostname=localhost
+      --hostname-port=8080
+      --hostname-strict=false
+      --hostname-strict-https=false
+      --hostname-strict-backchannel=false
+      --import-realm
+      --spi-login-protocol-openid-connect-frontend-flow-cookie-check-enabled=false
+      --proxy-headers=xforwarded
     ports:
       - "8080:8080"
     environment:
@@ -11,6 +20,11 @@ services:
       KEYCLOAK_ADMIN_PASSWORD: admin
     volumes:
       - keycloak_data:/opt/keycloak/data
+      - ./keycloak/realm-export:/opt/keycloak/data/import
+
+
+
+
 
   backend:
     build:

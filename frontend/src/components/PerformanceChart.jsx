@@ -8,7 +8,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import api from "../api";
+import API from "../api";
 import Card from "./Card";
 
 export default function PerformanceChart({ symbol }) {
@@ -17,7 +17,7 @@ export default function PerformanceChart({ symbol }) {
 
   useEffect(() => {
     if (!symbol) return;
-    api.get(`/products/${symbol}?timeline=true`).then((res) => {
+    API.get(`/products/${symbol}?timeline=true`).then((res) => {
       const data = res.data.timeline.map((p) => ({
         time: p.date,
         price: p.price,

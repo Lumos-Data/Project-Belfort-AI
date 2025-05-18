@@ -25,12 +25,15 @@ const COLORS = [
 ];
 
 export default function PortfolioPieChart() {
-  const { balance } = useAppStore();
-  const data =
-    balance?.invested_amount.map((item) => ({
-      name: item.product_id,
-      value: item.current_value,
-    })) || [];
+  const { portfolio } = useAppStore();
+  
+  // Safely extract holdings data and transform for pie chart
+  const data = portfolio?.holdings 
+    ? portfolio.holdings.map((item) => ({
+        name: item.symbol,
+        value: item.currentValue || 0,
+      }))
+    : [];
 
   return (
     <Card>
