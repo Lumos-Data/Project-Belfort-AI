@@ -3,7 +3,7 @@ import axios from "axios";
 import keycloak from "./keycloak"; // adjust path if needed
 
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL, // e.g. http://localhost:8000
+  baseURL: "/api", // Use relative path with proxy
   headers: {
     "Content-Type": "application/json",
   },

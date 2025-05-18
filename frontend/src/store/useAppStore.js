@@ -10,12 +10,14 @@ const useAppStore = create((set, get) => ({
   productDetails: {},
   portfolio: null,
   transactions: [],
+  portfolioTransactions: [],
   balance: 0,
   loading: {
     user: false,
     products: false,
     transactions: false,
     portfolio: false,
+    portfolioTransactions: false,
   },
   error: null,
 
@@ -78,11 +80,22 @@ const useAppStore = create((set, get) => ({
   fetchProductDetails: async (productId, from, to, step = "1d") => {
     set({ error: null });
     try {
-      let url = `/products/${productId}`;
+      // Convert symbol to numeric ID if needed
+      const numericId = typeof productId === 'string' && isNaN(parseInt(productId)) 
+        ? get().products.find(p => p.symbol === productId)?.id 
+        : productId;
+        
+      if (!numericId) {
+        console.error(`Could not find product ID for: ${productId}`);
+        set({ error: `Product not found: ${productId}` });
+        return null;
+      }
+      
+      let url = `/products/${numericId}`;
       const params = new URLSearchParams();
       if (from) params.append("from", from);
       if (to) params.append("to", to);
-      if (step) params.append("step", step);
+      if (step) params.append("step", step || "1d");
 
       if (params.toString()) {
         url += `?${params.toString()}`;
@@ -145,16 +158,46 @@ const useAppStore = create((set, get) => ({
       }));
     }
   },
+  
+  // Fetch portfolio transactions
+  fetchPortfolioTransactions: async () => {
+    set((state) => ({
+      loading: { ...state.loading, portfolioTransactions: true },
+      error: null,
+    }));
+    try {
+      const response = await API.get("/transactions/portfolio");
+      set((state) => ({
+        portfolioTransactions: response.data,
+        loading: { ...state.loading, portfolioTransactions: false },
+      }));
+      return response.data;
+    } catch (error) {
+      console.error("Failed to fetch portfolio transactions:", error);
+      set((state) => ({
+        error: "Failed to load portfolio transactions",
+        loading: { ...state.loading, portfolioTransactions: false },
+      }));
+    }
+  },
 
   // Buy stock
   buyStock: async (symbol, quantity) => {
     set({ error: null });
     try {
-      const response = await API.post("/transactions/buy", {
-        symbol,
-        quantity,
+      // Find product ID from symbol
+      const product = get().products.find(p => p.symbol === symbol);
+      if (!product) {
+        console.error(`Could not find product ID for symbol: ${symbol}`);
+        set({ error: `Product not found: ${symbol}` });
+        throw new Error(`Product not found: ${symbol}`);
+      }
+      
+      const response = await API.post(`/transactions/buy/${product.id}`, {
+        nrOfItems: quantity,
       });
       await get().fetchTransactions();
+      await get().fetchPortfolioTransactions();
       await get().fetchPortfolio();
       await get().fetchUserProfile(); // To get updated balance
       return response.data;
@@ -171,11 +214,19 @@ const useAppStore = create((set, get) => ({
   sellStock: async (symbol, quantity) => {
     set({ error: null });
     try {
-      const response = await API.post("/transactions/sell", {
-        symbol,
+      // Find product ID from symbol
+      const product = get().products.find(p => p.symbol === symbol);
+      if (!product) {
+        console.error(`Could not find product ID for symbol: ${symbol}`);
+        set({ error: `Product not found: ${symbol}` });
+        throw new Error(`Product not found: ${symbol}`);
+      }
+      
+      const response = await API.post(`/transactions/sell/${product.id}`, {
         quantity,
       });
       await get().fetchTransactions();
+      await get().fetchPortfolioTransactions();
       await get().fetchPortfolio();
       await get().fetchUserProfile(); // To get updated balance
       return response.data;

@@ -1,12 +1,13 @@
 const chatService = {
     sendMessage: async (message, sessionId) => {
       try {
-        const response = await fetch('http://localhost:8888/chat', {
+        const response = await fetch('/api/agent/chat', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem("accessToken")}`,
           },
-          body: JSON.stringify({ message, session_id: sessionId }),
+          body: JSON.stringify({ message }),
         });
         if (!response.ok) {
           const errorData = await response.json();

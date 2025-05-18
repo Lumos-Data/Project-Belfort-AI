@@ -17,11 +17,16 @@ export default function PerformanceChart({ symbol }) {
 
   useEffect(() => {
     if (!symbol) return;
-    API.get(`/products/${symbol}?timeline=true`).then((res) => {
-      const data = res.data.timeline.map((p) => ({
+    // Get one month of data
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setMonth(startDate.getMonth() - 1);
+    
+    API.get(`/products/${symbol.id || symbol}?from=${startDate.toISOString()}&to=${endDate.toISOString()}&step=1d`).then((res) => {
+      const data = res.data.timeline ? res.data.timeline.map((p) => ({
         time: p.date,
         price: p.price,
-      }));
+      })) : [];
       setTimeline(data);
       if (data.length >= 2) {
         const first = data[0].price,

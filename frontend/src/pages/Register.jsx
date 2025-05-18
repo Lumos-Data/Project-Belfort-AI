@@ -19,7 +19,8 @@ const Register = () => {
   const handleRegister = () => {
     // We can redirect to Keycloak's registration page or use login()
     // which will show both login and register options in Keycloak
-    window.location.href = "http://localhost:8080/realms/belfort-agent/protocol/openid-connect/registrations?client_id=frontend&response_type=code&redirect_uri=" + encodeURIComponent(window.location.origin + '/dashboard');
+    const keycloakBaseUrl = import.meta.env.VITE_KEYCLOAK_URL || window.location.origin.replace(/:\d+$/, ":8080");
+    window.location.href = `${keycloakBaseUrl}/realms/belfort-agent/protocol/openid-connect/registrations?client_id=frontend&response_type=code&redirect_uri=${encodeURIComponent(window.location.origin + '/dashboard')}`;
   };
 
   return (

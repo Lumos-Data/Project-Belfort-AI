@@ -651,8 +651,8 @@
       "clientId": "backend",
       "name": "",
       "description": "",
-      "rootUrl": "http://backend:5000",
-      "adminUrl": "http://backend:5000",
+      "rootUrl": "http://backend:8000",
+      "adminUrl": "http://backend:8000",
       "baseUrl": "",
       "surrogateAuthRequired": false,
       "enabled": true,
@@ -660,7 +660,7 @@
       "clientAuthenticatorType": "client-secret",
       "secret": "uqDqJJa75UvIIN8gaILItzGxoLUgAxVq",
       "redirectUris": [
-        "http://backend:5000/*"
+        "http://backend:8000/*"
       ],
       "webOrigins": [
         "*"
@@ -680,7 +680,7 @@
         "oidc.ciba.grant.enabled": "false",
         "client.secret.creation.time": "1747498452",
         "backchannel.logout.session.required": "true",
-        "post.logout.redirect.uris": "http://backend:5000/*",
+        "post.logout.redirect.uris": "http://backend:8000/*",
         "oauth2.device.authorization.grant.enabled": "false",
         "backchannel.logout.revoke.offline.tokens": "false"
       },
