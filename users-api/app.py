@@ -50,13 +50,13 @@ if __name__ == '__main__':
      with app.app_context():
 
         # initialize_scheduler(app)
-        # configure_jobs()
+        configure_jobs()
 
         # Setup
         db.create_all()
 
         # Initial Run (update stocks DB)
-        # wrap_cron_func()
+        wrap_cron_func()
         
         print('Scheduler started. Initial data fetch completed.')
         app.run(debug=True)
