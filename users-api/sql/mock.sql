@@ -1,8 +1,8 @@
 -- 1. Bestehende Daten löschen
 DELETE FROM user_product;
 DELETE FROM "transaction";
-DELETE FROM product_price;
-DELETE FROM product;
+DELETE FROM product_price where prouct_id = 0 or product_id = 1 or product_id = 2 or product_id = 3;
+DELETE FROM product where id = 0 or id = 1 or id = 2 or id = 3;
 
 -- 2. Produkte
 INSERT INTO product (id, symbol, company_name, current_price, last_updated) VALUES

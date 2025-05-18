@@ -14,14 +14,16 @@ import Card from "./Card";
 export default function PerformanceChart({ symbol }) {
   const [timeline, setTimeline] = useState([]);
   const [changePercent, setChangePercent] = useState(0);
+  const [info, setInfo] = useState();
 
   useEffect(() => {
     if (!symbol) return;
-    api.get(`/products/${symbol}?timeline=true`).then((res) => {
-      const data = res.data.timeline.map((p) => ({
-        time: p.date,
+    api.get(`/products/${symbol}`).then((res) => {
+      const data = res.data.history.map((p) => ({
+        time: p.timestamp,
         price: p.price,
       }));
+      setInfo(res.data)
       setTimeline(data);
       if (data.length >= 2) {
         const first = data[0].price,
@@ -34,7 +36,7 @@ export default function PerformanceChart({ symbol }) {
   return (
     <Card>
       <h2 className="text-2xl font-semibold mb-2 text-gray-800">
-        {symbol} Performance
+        {info && info.symbol} Performance
       </h2>
       <div
         className={`flex items-center mb-4 font-medium ${

@@ -219,7 +219,7 @@ def get_user_portfolio(user_id):
             "total_portfolio_value": total_portfolio_value,
             "cash_balance": user.balance,
             "total_assets": total_portfolio_value + user.balance,
-            "items": result
+            "invested_amount": result
         }
         
         return portfolio_summary, 200
