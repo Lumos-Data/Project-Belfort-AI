@@ -11,13 +11,19 @@ export default function PortfolioStats() {
       0,
     [balance]
   );
-  const cash = balance?.cash_amount || 0;
+  const cash = balance?.cash_balance || 0;
   const total = cash + totalInvested;
 
+  const formatNumber = (num) => {
+    const parts = num.toFixed(2).split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.');
+  }
+
   const stats = [
-    { label: "Cash", value: `€${cash.toFixed(2)}` },
-    { label: "Invested", value: `€${totalInvested.toFixed(2)}` },
-    { label: "Total", value: `€${total.toFixed(2)}` },
+    { label: "Cash", value: `€ ${formatNumber(cash)}` },
+    { label: "Invested", value: `€ ${formatNumber(totalInvested)}` },
+    { label: "Total", value: `€ ${formatNumber(total)}` },
   ];
 
   return (

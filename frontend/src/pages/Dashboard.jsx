@@ -32,17 +32,19 @@ export default function Dashboard() {
       <section>
         <PortfolioStats />
       </section>
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <PerformanceChart
-          symbol={balance?.invested_amount?.[0]?.product_id || "AAPL"}
-        />
-        <PortfolioPieChart />
-      </section>
+      {balance && balance.invested_amount?.map((i, _key) => (
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <PerformanceChart
+            symbol={i?.product_id || "AAPL"}
+          />
+          {_key === 0 && (<PortfolioPieChart />)}
+          {_key === 1 && (<StockList />)}
+          {_key === 2 && (<RecentTransactions count={5} />)}
+        </section>
+      ))}
       <section className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <StockList />
-        <RecentTransactions count={5} />
       </section>
-      <section>
+      <section style={{display:'none'}}>
         <div className="space-y-4">
           <h2 className="text-2xl font-semibold text-gray-800">Market News</h2>
           <ul className="space-y-3">

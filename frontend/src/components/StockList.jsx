@@ -6,14 +6,15 @@ import Card from "./Card";
 
 export default function StockList() {
   const { balance } = useAppStore();
-  const totalValue =
-    balance?.invested_amount.reduce((s, i) => s + i.current_value, 0) || 0;
+  const totalValue = balance?.total_portfolio_value || 0;
   const data =
     balance?.invested_amount.map((i) => ({
-      name: i.product_id,
+      name: `${i.company_name} ${i.symbol}`,
       value: i.current_price,
-      percent: totalValue ? (i.current_value / totalValue) * 100 : 0,
-      change: ((i.current_price - i.purchase_price) / i.purchase_price) * 100,
+      percent: (i.current_value / balance.total_portfolio_value) * 100,
+      change: i.profit_loss_percent,
+      qty: i.quantity,
+      total_value: i.current_value
     })) || [];
 
   const [sortConfig, setSortConfig] = React.useState({
@@ -47,10 +48,13 @@ export default function StockList() {
 
   return (
     <Card className="overflow-x-auto">
+      <h2 className="text-2xl font-semibold mb-4 text-gray-800">
+        Portfolio
+      </h2>
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
-            {["Name", "Value", "% of Assets"].map((h, i) => (
+            {["Name", "Current price", "QTY", "Current value", "% of Assets"].map((h, i) => (
               <th
                 key={i}
                 className="px-4 py-3 text-sm font-medium text-gray-600 uppercase text-left"
@@ -79,6 +83,12 @@ export default function StockList() {
               </td>
               <td className="px-4 py-3 text-sm text-gray-700 text-right">
                 ${r.value.toFixed(2)}
+              </td>
+              <td className="px-4 py-3 text-sm font-semibold text-gray-800">
+                {r.qty}
+              </td>
+              <td className="px-4 py-3 text-sm font-semibold text-gray-800">
+                ${r.total_value.toFixed(2)}
               </td>
               <td className="px-4 py-3 text-sm text-gray-700 text-right">
                 {r.percent.toFixed(2)}%

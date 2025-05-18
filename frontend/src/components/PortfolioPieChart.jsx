@@ -28,7 +28,7 @@ export default function PortfolioPieChart() {
   const { balance } = useAppStore();
   const data =
     balance?.invested_amount.map((item) => ({
-      name: item.product_id,
+      name: item.company_name,
       value: item.current_value,
     })) || [];
 
