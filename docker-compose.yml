@@ -38,7 +38,7 @@ services:
       - DATABASE_URL               # ← from .env (postgresql://postgres:postgres@db:5432/fintech)
     volumes:
       - ./backend:/code
-      - .env.root:/code/.env.root  
+      - .env.root:/code/.env.root:ro
 
     ports:
       - "8000:8000"

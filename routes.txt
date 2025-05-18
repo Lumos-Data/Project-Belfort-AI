@@ -1,0 +1,6 @@
+auth.verify                         GET,HEAD,OPTIONS /auth/verify
+product.get_product                 GET,HEAD,OPTIONS /products/<int:product_id>
+product.get_products                GET,HEAD,OPTIONS /products
+transaction.buy                     OPTIONS,POST  /transactions/buy
+transaction.history                 GET,HEAD,OPTIONS /transactions/
+transaction.sell                    OPTIONS,POST  /transactions/sell

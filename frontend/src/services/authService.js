@@ -110,7 +110,7 @@ export const isAuthenticated = () => {
 
 export const getUserInfo = async () => {
   try {
-    const response = await api.get("/users/me");
+    const response = await api.get("/auth/verify");
     return response.data;
   } catch (error) {
     throw error.response?.data || { message: "Failed to fetch user info" };
