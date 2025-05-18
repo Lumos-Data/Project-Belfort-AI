@@ -13,6 +13,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # copy your app
 COPY backend/ /code
+COPY .env.root /code/.env.root
+
 
 # non-root user (optional)
 RUN useradd -ms /bin/bash appuser

@@ -23,16 +23,13 @@ services:
       - ./keycloak/realm-export:/opt/keycloak/data/import
 
 
-
-
-
   backend:
     build:
       context: .
       dockerfile: docker/backend/Dockerfile
     container_name: backend-api
     env_file:
-      - .env                       # ← make sure your .env sits at the repo root
+      - .env.root                       # ← make sure your .env sits at the repo root
     environment:
       - FLASK_ENV=production
       - KC_ISSUER=http://keycloak:8080/realms/belfort-agent
@@ -41,6 +38,8 @@ services:
       - DATABASE_URL               # ← from .env (postgresql://postgres:postgres@db:5432/fintech)
     volumes:
       - ./backend:/code
+      - .env.root:/code/.env.root  
+
     ports:
       - "8000:8000"
     depends_on:

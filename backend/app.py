@@ -8,6 +8,7 @@ from controllers.product import product_bp
 from controllers.transaction import trans_bp
 from services.product_service import fetch_stock_data
 
+
 app = Flask(__name__)
 app.config.from_object(Config)
 CORS(
@@ -24,6 +25,8 @@ app.register_blueprint(auth_bp, url_prefix="/auth")
 app.register_blueprint(user_bp, url_prefix="/users")
 app.register_blueprint(product_bp, url_prefix="/products")
 app.register_blueprint(trans_bp, url_prefix="/transactions")
+
+print("Loaded DB URI:", Config.SQLALCHEMY_DATABASE_URI)
 
 
 # Schedule stock updates
