@@ -43,7 +43,7 @@ export default function RecentTransactions({ count = 5 }) {
                 {tx.product_id}
               </td>
               <td className="px-4 py-2 text-sm text-gray-700 text-right">
-                ${tx.price.toFixed(2)}
+                ${tx.total_amount.toFixed(2)}
               </td>
               <td className="px-4 py-2 text-sm text-gray-600">
                 {new Date(tx.timestamp).toLocaleDateString(undefined, {

@@ -35,7 +35,7 @@ const useAppStore = create((set) => ({
 
     set({ loading: true, error: null });
     try {
-      const res = await api.get("/balance");
+      const res = await api.get("/transactions/portfolio");
       set({ balance: res.data });
     } catch (err) {
       console.error("fetchBalance failed", err);
@@ -56,8 +56,8 @@ const useAppStore = create((set) => ({
 
   fetchNews: async () => {
     try {
-      const res = await api.get("/market/news");
-      set({ news: res.data });
+      //const res = await api.get("/market/news");
+      set({ news: [ ] });
     } catch (err) {
       console.error(err);
     }
