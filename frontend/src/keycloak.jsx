@@ -2,9 +2,11 @@ import Keycloak from "keycloak-js";
 
 // Setup Keycloak instance as needed
 const keycloak = new Keycloak({
-  url: import.meta.env.VITE_KEYCLOAK_URL || window.location.origin.replace(/:\d+$/, ":8080"),
+  url: "http://localhost:8080",
   realm: "belfort-agent",
   clientId: "frontend",
 });
+
+window.keycloak = keycloak;
 
 export default keycloak;

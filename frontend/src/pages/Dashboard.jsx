@@ -7,18 +7,24 @@ import PerformanceChart from "../components/PerformanceChart";
 import PortfolioPieChart from "../components/PortfolioPieChart";
 import StockList from "../components/StockList";
 import RecentTransactions from "../components/Transactions";
+import api from "../api";
 
 export default function Dashboard() {
-  const {
-    fetchUserProfile,
-    fetchProducts,
-    fetchTransactions,
-    fetchPortfolio,
-    loading,
-    portfolio,
-    error
-  } = useAppStore();
+  const { loading, portfolio, error } = useAppStore();
 
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await api.get("/auth/verify");
+        console.log("User ID:", res.data.user_id);
+      } catch (err) {
+        console.error("Verification failed", err);
+      }
+    };
+
+    fetchUser();
+  }, []);
+  /*
   useEffect(() => {
     // Load all required data for the dashboard
     const loadDashboardData = async () => {
@@ -36,7 +42,7 @@ export default function Dashboard() {
 
     loadDashboardData();
   }, [fetchUserProfile, fetchProducts, fetchTransactions, fetchPortfolio]);
-
+*/
   // Get featured stock symbol from portfolio if available
   const featuredSymbol = portfolio?.holdings?.[0]?.symbol || "AAPL";
 

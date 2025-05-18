@@ -1,31 +1,24 @@
 // src/api.js
 import axios from "axios";
-import keycloak from "./keycloak"; // adjust path if needed
+import keycloak from "./keycloak";
 
-const API = axios.create({
-  baseURL: "/api", // Use relative path with proxy
+const api = axios.create({
+  baseURL: "/api", // will be proxied to http://backend:8000/
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-// Before every request, ensure we have a fresh token
-API.interceptors.request.use(
-  async (config) => {
-    if (keycloak.token) {
-      // If the token will expire in <30s, refresh it
-      const minValidity = 30;
-      try {
-        await keycloak.updateToken(minValidity);
-      } catch (err) {
-        // if update fails, force a login
-        keycloak.login();
-      }
+api.interceptors.request.use(async (config) => {
+  if (keycloak.token) {
+    try {
+      await keycloak.updateToken(30);
       config.headers.Authorization = `Bearer ${keycloak.token}`;
+    } catch {
+      keycloak.login();
     }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+  }
+  return config;
+});
 
-export default API;
+export default api;
