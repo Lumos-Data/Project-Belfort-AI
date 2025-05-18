@@ -5,10 +5,10 @@ const bearer = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6dHJ1ZSwiaWF0Ijo
 
 // Use VITE_API_URL from your .env file (e.g. http://localhost:8000)
 const api = axios.create({
-  baseURL: "http://127.0.0.1:5000",
+  baseURL: import.meta.env.VITE_API_URL, // @MAYBE-REVERT! "http://127.0.0.1:5000"
   headers: {
     "Content-Type": "application/json",
-    "Authorization": `Bearer ${bearer}`
+    "Authorization": `Bearer ${bearer}` // @TODO for keycloak
   },
 });
 
