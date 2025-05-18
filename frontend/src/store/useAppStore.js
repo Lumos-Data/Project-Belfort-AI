@@ -9,7 +9,8 @@ const useAppStore = create((set) => ({
   balance: null,
   transactions: [],
   news: [],
-
+  portfolioHistory: [],
+  
   login: async (email, password) => {
     try {
       const res = await api.post("/auth/login", { email, password });
@@ -60,6 +61,31 @@ const useAppStore = create((set) => ({
       set({ news: [ ] });
     } catch (err) {
       console.error(err);
+    }
+  },
+  
+  fetchPortfolioHistory: async (fromDate, toDate) => {
+    set({ loading: true, error: null });
+    try {
+      // Calculate dates if not provided
+      if (!fromDate) {
+        const date = new Date();
+        date.setDate(date.getDate() - 30); // Default to last 30 days
+        fromDate = date.toISOString().split('T')[0];
+      }
+      if (!toDate) {
+        toDate = new Date().toISOString().split('T')[0];
+      }
+      
+      const res = await api.get(`/transactions/portfolio/historic?from_date=${fromDate}&to_date=${toDate}`);
+      set({ portfolioHistory: res.data });
+      return res.data;
+    } catch (err) {
+      console.error("fetchPortfolioHistory failed", err);
+      set({ error: "Could not load portfolio history" });
+      return [];
+    } finally {
+      set({ loading: false });
     }
   },
 }));

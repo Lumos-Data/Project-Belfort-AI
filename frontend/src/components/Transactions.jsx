@@ -84,10 +84,10 @@ export default function RecentTransactions({ count = 10 }) {
               </td>
               <td className="px-4 py-2 text-sm text-gray-700">
                 {tx.product_name} {tx.product_symbol}
-                {(tx.transaction_type === "withdraw_plus" || tx.transaction_type === "withdraw_minus") ? tx?.account?.iban : null}
+                {(tx.transaction_type === "withdraw_plus" || tx.transaction_type === "withdraw_minus") ? `${tx?.account?.iban} (${tx?.account?.bic})` : null}
               </td>
               <td className="px-4 py-2 text-sm text-gray-700 text-right">
-                {(tx.transaction_type === "sell" || tx.transaction_type === "buy") && `$${formatNumber(tx.total_amount)}`}
+                {`$${formatNumber(tx.total_amount)}`}
               </td>
               <td className="px-4 py-2 text-sm text-gray-600">
                 {new Date(tx.timestamp).toLocaleDateString(undefined, {
