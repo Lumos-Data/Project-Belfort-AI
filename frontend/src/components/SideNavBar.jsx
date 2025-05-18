@@ -5,6 +5,7 @@ import {
   Search,
   MessageSquare,
   Settings,
+  User,
   PanelLeftClose,
   PanelLeft,
 } from "lucide-react";
@@ -13,7 +14,7 @@ const navItems = [
   { name: "Dashboard", to: "/", icon: Home },
   { name: "Stocks", to: "/stocks", icon: Search },
   { name: "Chat", to: "/chat", icon: MessageSquare },
-  { name: "Settings", to: "/settings", icon: Settings },
+  { name: "Account", to: "/account", icon: User },
 ];
 
 export default function SideNavBar() {

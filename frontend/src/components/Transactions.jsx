@@ -9,7 +9,7 @@ export default function RecentTransactions({ count = 10 }) {
   const [recentTx, setRecentTx] = useState();
 
   useEffect(() => {
-    setRecentTx(transactions?.reverse().slice(-count));
+    setRecentTx(transactions?.slice(0, count));
   }, [transactions])
 
   const formatNumber = (num) => {
@@ -19,7 +19,7 @@ export default function RecentTransactions({ count = 10 }) {
   }
 
   const loadAll = () => {
-    setRecentTx(transactions.reverse());
+    setRecentTx(transactions);
   }
 
   const iconize = (tx_txpe) => {

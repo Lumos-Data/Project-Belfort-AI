@@ -1,6 +1,16 @@
 // src/store/useAppStore.js
 import { create } from "zustand";
 import api from "../api";
+import toast from 'react-hot-toast';
+
+const notifySuccess = (msg) => toast.success(msg, {
+  duration: 10000,
+  onClick: (t) => toast.dismiss(t.id)
+});
+const notifyError = (msg) => toast.error(msg, {
+  duration: 10000,
+  onClick: (t) => toast.dismiss(t.id)
+});
 
 const useAppStore = create((set) => ({
   user: null,
@@ -10,6 +20,7 @@ const useAppStore = create((set) => ({
   transactions: [],
   news: [],
   portfolioHistory: [],
+  investmentAccount: null,
   loading: false,
   error: null,
   
@@ -66,11 +77,11 @@ const useAppStore = create((set) => ({
       const res = await api.post(`/transactions/buy/${symbol}`, { nrOfItems: quantity });
       useAppStore.getState().fetchBalance();
       useAppStore.getState().fetchTransactions();
+      notifySuccess(`Bought ${quantity} stocks of ${symbol}. Old cash amount is $${res?.data?.old_cash_amount}. New cash amount is $${res?.data?.new_cash_amount}`)
       return res.data;
     } catch (err) {
       console.error("Failed to buy stock:", err);
-      set({ error: "Could not complete purchase" });
-      throw err;
+      notifyError(`Error: ${err?.response?.data?.error}`)
     } finally {
       set({ loading: false });
     }
@@ -82,11 +93,11 @@ const useAppStore = create((set) => ({
       const res = await api.post(`/transactions/sell/${symbol}`, { quantity });
       useAppStore.getState().fetchBalance();
       useAppStore.getState().fetchTransactions();
+      notifySuccess(`Sold ${quantity} stocks of ${symbol}. Old cash amount is $${res?.data?.old_cash_amount}. New cash amount is $${res?.data?.new_cash_amount}`)
       return res.data;
     } catch (err) {
       console.error("Failed to sell stock:", err);
-      set({ error: "Could not complete sale" });
-      throw err;
+      notifyError(`Error: ${err?.response?.data?.error}`)
     } finally {
       set({ loading: false });
     }
@@ -145,6 +156,38 @@ const useAppStore = create((set) => ({
       console.error("fetchPortfolioHistory failed", err);
       set({ error: "Could not load portfolio history" });
       return [];
+    } finally {
+      set({ loading: false });
+    }
+  },
+  
+  fetchInvestmentAccount: async () => {
+    set({ loading: true, error: null });
+    try {
+      const res = await api.get("/transactions/investment-account");
+      set({ investmentAccount: res.data });
+      return res.data;
+    } catch (err) {
+      console.error("fetchInvestmentAccount failed", err);
+      set({ error: "Could not load investment account information" });
+      return null;
+    } finally {
+      set({ loading: false });
+    }
+  },
+  
+  withdrawFunds: async (amount, iban, bic) => {
+    set({ loading: true, error: null });
+    try {
+      const res = await api.post("/transactions/withdraw", { amount, iban, bic });
+      useAppStore.getState().fetchBalance();
+      useAppStore.getState().fetchTransactions();
+      notifySuccess(`Successfully withdrawn $${amount}. New cash amount is $${res?.data?.new_cash_amount}`);
+      return res.data;
+    } catch (err) {
+      console.error("withdrawFunds failed", err);
+      notifyError(`Error: ${err?.response?.data?.error}`);
+      return null;
     } finally {
       set({ loading: false });
     }
