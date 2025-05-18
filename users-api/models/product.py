@@ -25,3 +25,12 @@ class ProductPrice(db.Model):
     
     def __repr__(self):
         return f'<ProductPrice {self.product_id}> - {self.price} at {self.timestamp}'
+    
+    def get_product_price_by_day(product_id, target_date):
+        """
+        Fetches ProductPrice for a given product_id and date (ignores time).
+        """
+        return ProductPrice.query.filter(
+            ProductPrice.product_id == product_id,
+            db.func.date(ProductPrice.timestamp) == target_date
+        ).all()
