@@ -10,6 +10,8 @@ const useAppStore = create((set) => ({
   transactions: [],
   news: [],
   portfolioHistory: [],
+  loading: false,
+  error: null,
   
   login: async (email, password) => {
     try {
@@ -22,12 +24,71 @@ const useAppStore = create((set) => ({
     }
   },
 
-  fetchProducts: async () => {
+  fetchProducts: async (sector = null) => {
+    set({ loading: true, error: null });
     try {
-      const res = await api.get("/products");
+      const url = sector ? `/products?sector=${encodeURIComponent(sector)}` : "/products";
+      const res = await api.get(url);
       set({ products: res.data });
+      return res.data;
     } catch (err) {
-      console.error(err);
+      console.error("Failed to fetch products:", err);
+      set({ error: "Could not load products" });
+      return [];
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  fetchProductHistory: async (productId, fromDate, toDate, step = '1d') => {
+    set({ loading: true, error: null });
+    try {
+      const params = new URLSearchParams();
+      if (fromDate) params.append('from', fromDate);
+      if (toDate) params.append('to', toDate);
+      if (step) params.append('step', step);
+      
+      const url = `/products/${productId}?${params.toString()}`;
+      const res = await api.get(url);
+      return res.data;
+    } catch (err) {
+      console.error("Failed to fetch product history:", err);
+      set({ error: "Could not load product history" });
+      return { history: [] };
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  buyStock: async (symbol, quantity) => {
+    set({ loading: true, error: null });
+    try {
+      const res = await api.post(`/transactions/buy/${symbol}`, { nrOfItems: quantity });
+      useAppStore.getState().fetchBalance();
+      useAppStore.getState().fetchTransactions();
+      return res.data;
+    } catch (err) {
+      console.error("Failed to buy stock:", err);
+      set({ error: "Could not complete purchase" });
+      throw err;
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  sellStock: async (symbol, quantity) => {
+    set({ loading: true, error: null });
+    try {
+      const res = await api.post(`/transactions/sell/${symbol}`, { quantity });
+      useAppStore.getState().fetchBalance();
+      useAppStore.getState().fetchTransactions();
+      return res.data;
+    } catch (err) {
+      console.error("Failed to sell stock:", err);
+      set({ error: "Could not complete sale" });
+      throw err;
+    } finally {
+      set({ loading: false });
     }
   },
 

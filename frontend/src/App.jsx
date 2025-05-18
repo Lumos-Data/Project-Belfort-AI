@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import "./styles/App.css";
 import SideNavBar from "./components/SideNavBar";
 import Dashboard from "./pages/Dashboard";
+import StocksPage from "./pages/StocksPage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
@@ -21,9 +22,10 @@ function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/chat" element={<div>Chat Page</div>} />
               <Route path="/portfolio" element={<div>Portfolio Page</div>} />
+              <Route path="/stocks" element={<StocksPage />} />
               <Route
                 path="/stocks/:symbol"
-                element={<div>Stock Details</div>}
+                element={<StocksPage />}
               />
             </Route>
 

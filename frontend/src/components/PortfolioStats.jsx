@@ -1,6 +1,9 @@
 // src/components/PortfolioStats.jsx
 import React, { useMemo } from "react";
 import useAppStore from "../store/useAppStore";
+import { FaMoneyBillWave } from 'react-icons/fa';
+import { MdPieChart } from 'react-icons/md';
+import { RiFunctionLine } from 'react-icons/ri';
 
 export default function PortfolioStats() {
   const { balance } = useAppStore();
@@ -21,9 +24,9 @@ export default function PortfolioStats() {
   }
 
   const stats = [
-    { label: "Cash", value: `€ ${formatNumber(cash)}` },
-    { label: "Invested", value: `€ ${formatNumber(totalInvested)}` },
-    { label: "Total", value: `€ ${formatNumber(total)}` },
+    { icon: <FaMoneyBillWave style={{display:'inline-block'}} className="text-green-500" />, label: "Cash Balance", value: `€ ${formatNumber(cash)}` },
+    { icon: <MdPieChart style={{display:'inline-block'}} className="text-green-500" />, label: "Portfolio Value / Invested", value: `€ ${formatNumber(totalInvested)}` },
+    { icon: <RiFunctionLine style={{display:'inline-block'}} className="text-green-500" />, label: "Sum", value: `€ ${formatNumber(total)}` },
   ];
 
   return (
@@ -33,7 +36,7 @@ export default function PortfolioStats() {
           key={idx}
           className="flex flex-col items-start bg-gray-50 rounded-lg p-4"
         >
-          <span className="text-gray-500 text-sm">{stat.label}</span>
+          <span className="text-gray-500 text-sm">{stat.icon} {stat.label}</span>
           <span className="text-xl font-semibold text-gray-800">
             {stat.value}
           </span>

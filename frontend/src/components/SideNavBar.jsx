@@ -11,7 +11,7 @@ import {
 
 const navItems = [
   { name: "Dashboard", to: "/", icon: Home },
-  { name: "Stock Search", to: "/stocks", icon: Search },
+  { name: "Stocks", to: "/stocks", icon: Search },
   { name: "Chat", to: "/chat", icon: MessageSquare },
   { name: "Settings", to: "/settings", icon: Settings },
 ];

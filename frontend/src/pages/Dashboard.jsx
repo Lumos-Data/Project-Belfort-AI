@@ -9,7 +9,7 @@ import PortfolioPieChart from "../components/PortfolioPieChart";
 import StockList from "../components/StockList";
 import RecentTransactions from "../components/Transactions";
 import PortfolioHistoryChart from "../components/PortfolioHistoryChart";
-import StockPerformanceChart from "../components/StockPerformanceChart";
+import { StockComparisonChart } from "../components/StockPerformanceChart";
 import PortfolioAllocationChart from "../components/PortfolioAllocationChart";
 import StockMetrics from "../components/StockMetrics";
 
@@ -91,7 +91,7 @@ export default function Dashboard() {
           </section>
           
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            <StockPerformanceChart />
+            <StockComparisonChart />
             <PortfolioAllocationChart />
           </section>
           
