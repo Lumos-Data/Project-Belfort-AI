@@ -38,6 +38,34 @@ parser = StructuredOutputParser.from_response_schemas(response_schemas)
 # Step 1: Interpret user input
 def interpret_input(state: AgentState) -> AgentState:
     message_history = "\n".join([f"{m.type.capitalize()}: {m.content}" for m in state.get("messages", [])])
+    classify_prompt = (
+        f"{message_history}\n"
+        f"User: {state['user_input']}\n\n"
+        "Decide whether this message is asking to perform a stock trading API action (like buying/selling/checking balance), "
+        "or asking a general question (e.g., definitions, explanations).\n"
+        "Respond with only one word: 'api' or 'chat'"
+    )
+
+    classification = llm.invoke(classify_prompt).content.strip().lower()
+
+    if classification != "api":
+        chat_context = "\n".join([f"{m.type.capitalize()}: {m.content}" for m in state.get("messages", [])])
+        chat_prompt = (
+            f"{chat_context}\n"
+            f"User: {state['user_input']}\n\n"
+            "You are a helpful AI assistant for a stock trading platform. "
+            "Answer the user's question clearly and accurately. "
+            "Keep responses concise and factual."
+        )
+
+        answer = llm.invoke(chat_prompt)
+        return {
+            **state,
+            "api_response": answer.content,
+            "parsed_command": None,
+        }
+
+    # Proceed with API command parsing
     prompt = (
         f"{message_history}\n"
         f"User: {state['user_input']}\n\n"
@@ -45,14 +73,15 @@ def interpret_input(state: AgentState) -> AgentState:
         f"Interpret the user's request and return a JSON object with:\n"
         f"- endpoint (e.g. /transactions/buy)\n"
         f"- method (GET or POST)\n"
-        f"- payload: For /transactions/buy, use 'product_id' and 'nrOfItems'.\n"
-        f"  For /transactions/sell, use 'product_id' and 'quantity'.\n"
+        f"- payload:\n"
+        f"    - For /transactions/buy, use 'product_id' and 'nrOfItems'.\n"
+        f"    - For /transactions/sell, use 'product_id' and 'quantity'.\n"
+        f"    - For /withdraw, use 'amount', 'iban', and 'bic'.\n"
         f"For GET requests, use null or omit 'payload'.\n"
         f"{parser.get_format_instructions()}"
     )
 
     result = llm.invoke(prompt)
-
     try:
         parsed = parser.parse(result.content)
         return {
@@ -77,7 +106,8 @@ def call_api(state: AgentState) -> AgentState:
             "api_response": "Error: Missing method or endpoint. Could not perform API call."
         }
 
-    url = f"http://localhost:5000{state['endpoint']}"
+    api_base = "http://localhost:5000"
+    url = f"{api_base}/transactions{state['endpoint']}" if state['endpoint'].startswith("/") else f"{api_base}/{state['endpoint']}"
     try:
         if state["method"].upper() == "POST":
             response = requests.post(url, json=state.get("payload"))
@@ -122,9 +152,10 @@ graph.add_node("api_call", call_api)
 graph.add_node("respond", respond_to_user)
 
 graph.set_entry_point("interpret")
-graph.add_edge("interpret", "api_call")
+graph.add_conditional_edges("interpret", lambda state: "respond" if not state.get("endpoint") else "api_call")
 graph.add_edge("api_call", "respond")
 graph.set_finish_point("respond")
+
 
 agent_graph = graph.compile()
 
