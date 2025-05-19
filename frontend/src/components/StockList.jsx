@@ -6,21 +6,27 @@ import Card from "./Card";
 
 export default function StockList() {
   const { balance } = useAppStore();
-  const totalValue = balance?.total_portfolio_value || 0;
-  const data =
-    balance?.invested_amount.map((i) => ({
-      name: `${i.company_name} ${i.symbol}`,
-      value: i.current_price,
-      percent: (i.current_value / balance.total_portfolio_value) * 100,
-      change: i.profit_loss_percent,
-      qty: i.quantity,
-      total_value: i.current_value
-    })) || [];
+
+  const totalValue = balance?.total_portfolio_value ?? 0;
+
+  const data = React.useMemo(() => {
+    if (!Array.isArray(balance?.invested_amount)) return [];
+
+    return balance.invested_amount.map((i) => ({
+      name: `${i?.company_name ?? "Unknown"} ${i?.symbol ?? ""}`,
+      value: i?.current_price ?? 0,
+      percent: totalValue ? ((i?.current_value ?? 0) / totalValue) * 100 : 0,
+      change: i?.profit_loss_percent ?? 0,
+      qty: i?.quantity ?? 0,
+      total_value: i?.current_value ?? 0,
+    }));
+  }, [balance, totalValue]);
 
   const [sortConfig, setSortConfig] = React.useState({
     key: "change",
     direction: "desc",
   });
+
   const sorted = React.useMemo(() => {
     const arr = [...data];
     arr.sort(
@@ -48,13 +54,17 @@ export default function StockList() {
 
   return (
     <Card className="overflow-x-auto">
-      <h2 className="text-2xl font-semibold mb-4 text-gray-800">
-        Portfolio
-      </h2>
+      <h2 className="text-2xl font-semibold mb-4 text-gray-800">Portfolio</h2>
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
-            {["Name", "Current price", "QTY", "Current value", "% of Assets"].map((h, i) => (
+            {[
+              "Name",
+              "Current price",
+              "QTY",
+              "Current value",
+              "% of Assets",
+            ].map((h, i) => (
               <th
                 key={i}
                 className="px-4 py-3 text-sm font-medium text-gray-600 uppercase text-left"

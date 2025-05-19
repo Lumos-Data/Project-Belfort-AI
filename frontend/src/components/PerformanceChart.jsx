@@ -18,19 +18,33 @@ export default function PerformanceChart({ symbol }) {
 
   useEffect(() => {
     if (!symbol) return;
-    api.get(`/products/${symbol}`).then((res) => {
-      const data = res.data.history.map((p) => ({
-        time: p.timestamp,
-        price: p.price,
-      }));
-      setInfo(res.data)
-      setTimeline(data);
-      if (data.length >= 2) {
-        const first = data[0].price,
-          last = data[data.length - 1].price;
-        setChangePercent(((last - first) / first) * 100);
-      }
-    });
+
+    api
+      .get(`/products/${symbol}`)
+      .then((res) => {
+        const history = res?.data?.history;
+
+        const data = Array.isArray(history)
+          ? history.map((p) => ({
+              time: p.timestamp,
+              price: p.price,
+            }))
+          : [];
+
+        setInfo(res.data);
+        setTimeline(data);
+
+        if (data.length >= 2) {
+          const first = data[0].price;
+          const last = data[data.length - 1].price;
+          setChangePercent(((last - first) / first) * 100);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to fetch product history:", err);
+        setTimeline([]);
+        setChangePercent(0);
+      });
   }, [symbol]);
 
   return (

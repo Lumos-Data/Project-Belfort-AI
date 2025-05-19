@@ -1,3 +1,4 @@
+"""
 from passlib.hash import pbkdf2_sha256
 from models.user import db, User
 from flask import jsonify
@@ -19,7 +20,7 @@ def register_user(email, password):
     db.session.commit()
 
     send_confirmation_email(email)
-    
+
     return jsonify({'message': 'User created successfully'}), 201
 
 def login_user(email, password):
@@ -38,3 +39,4 @@ def send_confirmation_email(email):
     #msg.body = 'Please click on the link to confirm your email address.'
     #mail.send(msg)
     return True
+"""

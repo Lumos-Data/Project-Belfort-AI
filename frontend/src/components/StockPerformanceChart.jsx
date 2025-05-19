@@ -21,81 +21,107 @@ export function StockComparisonChart() {
   const [availableStocks, setAvailableStocks] = useState([]);
   const [chartData, setChartData] = useState([]);
 
-  const stockColors = ['#4F46E5', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#F43F5E'];
+  const stockColors = [
+    "#4F46E5",
+    "#10B981",
+    "#F59E0B",
+    "#EC4899",
+    "#8B5CF6",
+    "#F43F5E",
+  ];
 
   useEffect(() => {
-    if (portfolioHistory && portfolioHistory.length) {
-      const stocksMap = new Map();
-      
-      portfolioHistory.forEach(entry => {
-        entry.portfolio.items.forEach(item => {
-          if (!stocksMap.has(item.symbol)) {
-            stocksMap.set(item.symbol, {
-              symbol: item.symbol,
-              name: item.company_name,
-              productId: item.product_id
-            });
-          }
-        });
-      });
-      
-      const stocks = Array.from(stocksMap.values());
-      setAvailableStocks(stocks);
-      
-      if (selectedStocks.length === 0 && stocks.length > 0) {
-        setSelectedStocks(stocks.map(stock => stock.symbol).slice(0, 3));
-      }
-    }
-  }, [portfolioHistory]);
+    if (!Array.isArray(portfolioHistory) || portfolioHistory.length === 0)
+      return;
 
-  useEffect(() => {
-    if (portfolioHistory && portfolioHistory.length && selectedStocks.length > 0) {
-      const dateValueMap = new Map();
-      
-      portfolioHistory.forEach(entry => {
-        const dataByDate = {};
-        
-        entry.portfolio.items.forEach(item => {
-          if (selectedStocks.includes(item.symbol)) {
-            dataByDate[item.symbol] = {
-              value: item.current_value,
-              price: item.current_price,
-              profitLossPercent: item.profit_loss_percent
-            };
-          }
-        });
-        
-        if (Object.keys(dataByDate).length > 0) {
-          dateValueMap.set(entry.date, dataByDate);
+    const stocksMap = new Map();
+
+    portfolioHistory.forEach((entry) => {
+      const items = entry?.portfolio?.items;
+      if (!Array.isArray(items)) return;
+
+      items.forEach((item) => {
+        if (!item?.symbol) return;
+
+        if (!stocksMap.has(item.symbol)) {
+          stocksMap.set(item.symbol, {
+            symbol: item.symbol,
+            name: item.company_name ?? item.symbol,
+            productId: item.product_id ?? null,
+          });
         }
       });
-      
-      const chartDataArray = Array.from(dateValueMap.entries()).map(([date, stocksData]) => {
+    });
+
+    const stocks = Array.from(stocksMap.values());
+    setAvailableStocks(stocks);
+
+    if (selectedStocks.length === 0 && stocks.length > 0) {
+      setSelectedStocks(stocks.slice(0, 3).map((stock) => stock.symbol));
+    }
+  }, [portfolioHistory, selectedStocks.length]);
+
+  useEffect(() => {
+    if (!Array.isArray(portfolioHistory) || portfolioHistory.length === 0)
+      return;
+    if (!Array.isArray(selectedStocks) || selectedStocks.length === 0) return;
+
+    const dateValueMap = new Map();
+
+    portfolioHistory.forEach((entry) => {
+      const items = entry?.portfolio?.items;
+      const entryDate = entry?.date;
+      if (!Array.isArray(items) || !entryDate) return;
+
+      const dataByDate = {};
+
+      items.forEach((item) => {
+        if (!item?.symbol) return;
+
+        if (selectedStocks.includes(item.symbol)) {
+          dataByDate[item.symbol] = {
+            value: item?.current_value ?? 0,
+            price: item?.current_price ?? 0,
+            profitLossPercent: item?.profit_loss_percent ?? 0,
+          };
+        }
+      });
+
+      if (Object.keys(dataByDate).length > 0) {
+        dateValueMap.set(entryDate, dataByDate);
+      }
+    });
+
+    const chartDataArray = Array.from(dateValueMap.entries()).map(
+      ([date, stocksData]) => {
         const dataPoint = { date };
-        
+
         Object.entries(stocksData).forEach(([symbol, data]) => {
           dataPoint[`${symbol}_value`] = data.value;
           dataPoint[`${symbol}_price`] = data.price;
           dataPoint[`${symbol}_percent`] = data.profitLossPercent;
         });
-        
+
         return dataPoint;
-      });
-      
-      setChartData(chartDataArray);
-    }
+      }
+    );
+
+    setChartData(chartDataArray);
   }, [portfolioHistory, selectedStocks]);
 
   const handleStockToggle = (symbol) => {
-    if (selectedStocks.includes(symbol)) {
-      setSelectedStocks(selectedStocks.filter(s => s !== symbol));
-    } else {
-      setSelectedStocks([...selectedStocks, symbol]);
-    }
+    setSelectedStocks((prev) =>
+      prev.includes(symbol)
+        ? prev.filter((s) => s !== symbol)
+        : [...prev, symbol]
+    );
   };
 
   const formatCurrency = (value) => {
-    return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(value);
+    return new Intl.NumberFormat("de-DE", {
+      style: "currency",
+      currency: "EUR",
+    }).format(value);
   };
 
   const CustomTooltip = ({ active, payload, label }) => {
@@ -104,7 +130,7 @@ export function StockComparisonChart() {
         <div className="bg-white p-3 border border-gray-200 shadow-md rounded-md">
           <p className="font-medium text-gray-900">{label}</p>
           {payload.map((entry, index) => {
-            const symbol = entry.dataKey.split('_')[0];
+            const symbol = entry.dataKey.split("_")[0];
             return (
               <p key={index} style={{ color: entry.color }}>
                 {symbol}: {formatCurrency(entry.value)}
@@ -120,7 +146,9 @@ export function StockComparisonChart() {
   return (
     <Card>
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-semibold text-gray-800">Stock Allocation</h2>
+        <h2 className="text-2xl font-semibold text-gray-800">
+          Stock Allocation
+        </h2>
         <div className="flex flex-wrap gap-2">
           {availableStocks.map((stock, index) => (
             <button
@@ -132,9 +160,9 @@ export function StockComparisonChart() {
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
               style={{
-                backgroundColor: selectedStocks.includes(stock.symbol) 
-                  ? stockColors[index % stockColors.length] 
-                  : undefined
+                backgroundColor: selectedStocks.includes(stock.symbol)
+                  ? stockColors[index % stockColors.length]
+                  : undefined,
               }}
             >
               {stock.symbol}
@@ -142,16 +170,19 @@ export function StockComparisonChart() {
           ))}
         </div>
       </div>
-      
+
       <div className="bg-gray-50 p-4 rounded-lg" style={{ height: 320 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={chartData} margin={{ top: 10, right: 30, left: 20, bottom: 10 }}>
+          <LineChart
+            data={chartData}
+            margin={{ top: 10, right: 30, left: 20, bottom: 10 }}
+          >
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
             <XAxis dataKey="date" />
-            <YAxis 
+            <YAxis
               width={80}
               tickFormatter={(value) => formatCurrency(value)}
-              domain={['auto', 'auto']}
+              domain={["auto", "auto"]}
             />
             <Tooltip content={<CustomTooltip />} />
             <Legend />

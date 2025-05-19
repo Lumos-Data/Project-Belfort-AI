@@ -26,11 +26,12 @@ const COLORS = [
 
 export default function PortfolioPieChart() {
   const { balance } = useAppStore();
-  const data =
-    balance?.invested_amount.map((item) => ({
-      name: item.company_name,
-      value: item.current_value,
-    })) || [];
+  const data = Array.isArray(balance?.invested_amount)
+    ? balance.invested_amount.map((item) => ({
+        name: item?.company_name ?? "Unknown",
+        value: item?.current_value ?? 0,
+      }))
+    : [];
 
   return (
     <Card>

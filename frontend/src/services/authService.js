@@ -2,7 +2,7 @@ import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 
 // Putting this here for the time being
-const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:5000";
+const API_URL = "/api";
 
 // Create axios instance with base configuration
 const api = axios.create({
@@ -100,7 +100,8 @@ export const isAuthenticated = () => {
 
   try {
     const decoded = jwtDecode(token);
-    // Check if token is expired
+    console.log("🔍 Token payload bhhzbuninou gboinnopun0izhn", decoded);
+
     const currentTime = Date.now() / 1000;
     return decoded.exp > currentTime;
   } catch (error) {
@@ -110,7 +111,7 @@ export const isAuthenticated = () => {
 
 export const getUserInfo = async () => {
   try {
-    const response = await api.get("/users/me");
+    const response = await api.get("/auth/verify");
     return response.data;
   } catch (error) {
     throw error.response?.data || { message: "Failed to fetch user info" };

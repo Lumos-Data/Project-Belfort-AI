@@ -8,9 +8,21 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
-import { Toaster } from 'react-hot-toast';
+import { Toaster } from "react-hot-toast";
+import useAuth from "./hooks/useAuth";
 
 function App() {
+  const { loading } = useAuth();
+
+  // Show loading screen while Keycloak initializes
+  if (loading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex">
       <BrowserRouter>
@@ -26,10 +38,7 @@ function App() {
               <Route path="/portfolio" element={<div>Portfolio Page</div>} />
               <Route path="/account" element={<AccountPage />} />
               <Route path="/stocks" element={<StocksPage />} />
-              <Route
-                path="/stocks/:symbol"
-                element={<StocksPage />}
-              />
+              <Route path="/stocks/:symbol" element={<StocksPage />} />
             </Route>
 
             <Route path="/" element={<Navigate to="/dashboard" replace />} />

@@ -55,24 +55,25 @@ export default function SideNavBar() {
 
         {/* Navigation items */}
         <ul className="mt-4">
-          {navItems.map(({ name, to, icon: Icon }) => (
-            <li key={name}>
-              <NavLink
-                to={to}
-                end={to === "/"}
-                className={({ isActive }) =>
-                  `flex items-center px-4 py-3 text-lg transition-colors duration-200 ${
-                    isActive
-                      ? "bg-gray-800 text-white"
-                      : "text-gray-400 hover:bg-gray-800 hover:text-white"
-                  }`
-                }
-              >
-                <Icon className="mr-3 h-6 w-6" />
-                <span>{name}</span>
-              </NavLink>
-            </li>
-          ))}
+          {Array.isArray(navItems) &&
+            navItems.map(({ name, to, icon: Icon }) => (
+              <li key={name}>
+                <NavLink
+                  to={to}
+                  end={to === "/"}
+                  className={({ isActive }) =>
+                    `flex items-center px-4 py-3 text-lg transition-colors duration-200 ${
+                      isActive
+                        ? "bg-gray-800 text-white"
+                        : "text-gray-400 hover:bg-gray-800 hover:text-white"
+                    }`
+                  }
+                >
+                  <Icon className="mr-3 h-6 w-6" />
+                  <span>{name}</span>
+                </NavLink>
+              </li>
+            ))}
         </ul>
       </nav>
     </>

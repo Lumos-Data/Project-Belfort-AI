@@ -1,15 +1,31 @@
 // src/api.js
 import axios from "axios";
+import keycloak from "./keycloak";
 
-const bearer = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6dHJ1ZSwiaWF0IjoxNzQ3NTkzMjM0LCJqdGkiOiI2ZmQzMzUxZS1kNWNjLTRhNzctYjQ0Mi1lOTU5YWM2ODBjNTEiLCJ0eXBlIjoiYWNjZXNzIiwic3ViIjoiMSIsIm5iZiI6MTc0NzU5MzIzNCwiY3NyZiI6Ijk1MDA2NzQ3LTUyMTAtNDcwYy04YTVhLTVhZTU1NDRmMDNkNiIsImV4cCI6MTc0NzU5NjgzNH0.Lpy4kHm63Zppba_U6V-guQ9hldUEBHg4jcvjukEnoOc"
-
-// Use VITE_API_URL from your .env file (e.g. http://localhost:8000)
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL, // @MAYBE-REVERT! "http://127.0.0.1:5000"
+  baseURL: "/api", // will be proxied by NGINX to http://backend:8000/
   headers: {
     "Content-Type": "application/json",
-    "Authorization": `Bearer ${bearer}` // @TODO for keycloak
   },
 });
+
+// Attach Keycloak token on each request
+api.interceptors.request.use(
+  async (config) => {
+    if (keycloak.token) {
+      try {
+        // Refresh token if it's close to expiring (within 30s)
+        await keycloak.updateToken(30);
+        config.headers.Authorization = `Bearer ${keycloak.token}`;
+        console.log("🔐 Setting token:", config.headers.Authorization); // ✅ add this
+      } catch (error) {
+        console.warn("Token refresh failed, redirecting to login...");
+        keycloak.login(); // Force re-login if token refresh fails
+      }
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
 export default api;

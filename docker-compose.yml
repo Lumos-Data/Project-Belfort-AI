@@ -3,7 +3,16 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:24.0.1
     container_name: keycloak
-    command: start-dev
+    command: >
+      start-dev
+      --hostname=localhost
+      --hostname-port=8080
+      --hostname-strict=false
+      --hostname-strict-https=false
+      --hostname-strict-backchannel=false
+      --import-realm
+      --spi-login-protocol-openid-connect-frontend-flow-cookie-check-enabled=false
+      --proxy-headers=xforwarded
     ports:
       - "8080:8080"
     environment:
@@ -11,23 +20,30 @@ services:
       KEYCLOAK_ADMIN_PASSWORD: admin
     volumes:
       - keycloak_data:/opt/keycloak/data
+      - ./keycloak/realm-export:/opt/keycloak/data/import
 
-  mock:
+
+  backend:
     build:
-      context: .
-      dockerfile: docker/mock/Dockerfile
-    container_name: mock-api
+      dockerfile: docker/backend/Dockerfile
+    container_name: backend
+    env_file:
+      - .env.root                       # ← make sure your .env sits at the repo root
     environment:
       - FLASK_ENV=production
       - KC_ISSUER=http://keycloak:8080/realms/belfort-agent
       - KC_AUDIENCE=backend
-      - KC_CLIENT_SECRET=${KC_CLIENT_SECRET}
+      - KC_CLIENT_SECRET           # ← from .env
+      - DATABASE_URL               # ← from .env (postgresql://postgres:postgres@db:5432/fintech)
     volumes:
-      - ./mock:/code
+      - ./backend:/code
+      - .env.root:/code/.env.root:ro
+
     ports:
       - "8000:8000"
     depends_on:
       - keycloak
+      - db     
 
   frontend:
     build:
@@ -37,8 +53,23 @@ services:
     ports:
       - "5173:80"
     depends_on:
-      - mock
+      - backend
       - keycloak
+
+
+  db:
+    image: postgres:16-alpine
+    container_name: fintech-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: fintech
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"      
 
 volumes:
   keycloak_data:
+  db_data:
+

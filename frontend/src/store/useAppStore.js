@@ -1,44 +1,59 @@
 // src/store/useAppStore.js
 import { create } from "zustand";
 import api from "../api";
-import toast from 'react-hot-toast';
+import toast from "react-hot-toast";
 
-const notifySuccess = (msg) => toast.success(msg, {
-  duration: 10000,
-  onClick: (t) => toast.dismiss(t.id)
-});
-const notifyError = (msg) => toast.error(msg, {
-  duration: 10000,
-  onClick: (t) => toast.dismiss(t.id)
-});
+const notifySuccess = (msg) =>
+  toast.success(msg, {
+    duration: 10000,
+    onClick: (t) => toast.dismiss(t.id),
+  });
+const notifyError = (msg) =>
+  toast.error(msg, {
+    duration: 10000,
+    onClick: (t) => toast.dismiss(t.id),
+  });
 
 const useAppStore = create((set) => ({
   user: null,
-  accessToken: null,
   products: [],
   balance: null,
   transactions: [],
-  news: [],
   portfolioHistory: [],
   investmentAccount: null,
   loading: false,
   error: null,
-  
-  login: async (email, password) => {
+
+  //change to verify
+
+  fetchUserProfile: async () => {
+    set((state) => ({
+      loading: { ...state.loading, user: true },
+      error: null,
+    }));
     try {
-      const res = await api.post("/auth/login", { email, password });
-      set({ accessToken: res.data.access_token });
-      return true;
-    } catch (err) {
-      console.error(err);
-      return false;
+      const response = await api.get("/auth/verify");
+      set((state) => ({
+        user: response.data,
+        balance: response.data.balance || 0,
+        loading: { ...state.loading, user: false },
+      }));
+      return response.data;
+    } catch (error) {
+      console.error("Failed to fetch user profile:", error);
+      set((state) => ({
+        error: "Failed to load user profile",
+        loading: { ...state.loading, user: false },
+      }));
     }
   },
 
   fetchProducts: async (sector = null) => {
     set({ loading: true, error: null });
     try {
-      const url = sector ? `/products?sector=${encodeURIComponent(sector)}` : "/products";
+      const url = sector
+        ? `/products?sector=${encodeURIComponent(sector)}`
+        : "/products";
       const res = await api.get(url);
       set({ products: res.data });
       return res.data;
@@ -51,14 +66,14 @@ const useAppStore = create((set) => ({
     }
   },
 
-  fetchProductHistory: async (productId, fromDate, toDate, step = '1d') => {
+  fetchProductHistory: async (productId, fromDate, toDate, step = "1d") => {
     set({ loading: true, error: null });
     try {
       const params = new URLSearchParams();
-      if (fromDate) params.append('from', fromDate);
-      if (toDate) params.append('to', toDate);
-      if (step) params.append('step', step);
-      
+      if (fromDate) params.append("from", fromDate);
+      if (toDate) params.append("to", toDate);
+      if (step) params.append("step", step);
+
       const url = `/products/${productId}?${params.toString()}`;
       const res = await api.get(url);
       return res.data;
@@ -74,14 +89,18 @@ const useAppStore = create((set) => ({
   buyStock: async (symbol, quantity) => {
     set({ loading: true, error: null });
     try {
-      const res = await api.post(`/transactions/buy/${symbol}`, { nrOfItems: quantity });
+      const res = await api.post(`/transactions/buy/${symbol}`, {
+        nrOfItems: quantity,
+      });
       useAppStore.getState().fetchBalance();
       useAppStore.getState().fetchTransactions();
-      notifySuccess(`Bought ${quantity} stocks of ${symbol}. Old cash amount is $${res?.data?.old_cash_amount}. New cash amount is $${res?.data?.new_cash_amount}`)
+      notifySuccess(
+        `Bought ${quantity} stocks of ${symbol}. Old cash amount is $${res?.data?.old_cash_amount}. New cash amount is $${res?.data?.new_cash_amount}`
+      );
       return res.data;
     } catch (err) {
       console.error("Failed to buy stock:", err);
-      notifyError(`Error: ${err?.response?.data?.error}`)
+      notifyError(`Error: ${err?.response?.data?.error}`);
     } finally {
       set({ loading: false });
     }
@@ -93,11 +112,13 @@ const useAppStore = create((set) => ({
       const res = await api.post(`/transactions/sell/${symbol}`, { quantity });
       useAppStore.getState().fetchBalance();
       useAppStore.getState().fetchTransactions();
-      notifySuccess(`Sold ${quantity} stocks of ${symbol}. Old cash amount is $${res?.data?.old_cash_amount}. New cash amount is $${res?.data?.new_cash_amount}`)
+      notifySuccess(
+        `Sold ${quantity} stocks of ${symbol}. Old cash amount is $${res?.data?.old_cash_amount}. New cash amount is $${res?.data?.new_cash_amount}`
+      );
       return res.data;
     } catch (err) {
       console.error("Failed to sell stock:", err);
-      notifyError(`Error: ${err?.response?.data?.error}`)
+      notifyError(`Error: ${err?.response?.data?.error}`);
     } finally {
       set({ loading: false });
     }
@@ -127,15 +148,6 @@ const useAppStore = create((set) => ({
     }
   },
 
-  fetchNews: async () => {
-    try {
-      //const res = await api.get("/market/news");
-      set({ news: [ ] });
-    } catch (err) {
-      console.error(err);
-    }
-  },
-  
   fetchPortfolioHistory: async (fromDate, toDate) => {
     set({ loading: true, error: null });
     try {
@@ -143,13 +155,15 @@ const useAppStore = create((set) => ({
       if (!fromDate) {
         const date = new Date();
         date.setDate(date.getDate() - 30); // Default to last 30 days
-        fromDate = date.toISOString().split('T')[0];
+        fromDate = date.toISOString().split("T")[0];
       }
       if (!toDate) {
-        toDate = new Date().toISOString().split('T')[0];
+        toDate = new Date().toISOString().split("T")[0];
       }
-      
-      const res = await api.get(`/transactions/portfolio/historic?from_date=${fromDate}&to_date=${toDate}`);
+
+      const res = await api.get(
+        `/transactions/portfolio/historic?from_date=${fromDate}&to_date=${toDate}`
+      );
       set({ portfolioHistory: res.data });
       return res.data;
     } catch (err) {
@@ -160,7 +174,7 @@ const useAppStore = create((set) => ({
       set({ loading: false });
     }
   },
-  
+
   fetchInvestmentAccount: async () => {
     set({ loading: true, error: null });
     try {
@@ -175,14 +189,20 @@ const useAppStore = create((set) => ({
       set({ loading: false });
     }
   },
-  
+
   withdrawFunds: async (amount, iban, bic) => {
     set({ loading: true, error: null });
     try {
-      const res = await api.post("/transactions/withdraw", { amount, iban, bic });
+      const res = await api.post("/transactions/withdraw", {
+        amount,
+        iban,
+        bic,
+      });
       useAppStore.getState().fetchBalance();
       useAppStore.getState().fetchTransactions();
-      notifySuccess(`Successfully withdrawn $${amount}. New cash amount is $${res?.data?.new_cash_amount}`);
+      notifySuccess(
+        `Successfully withdrawn $${amount}. New cash amount is $${res?.data?.new_cash_amount}`
+      );
       return res.data;
     } catch (err) {
       console.error("withdrawFunds failed", err);
