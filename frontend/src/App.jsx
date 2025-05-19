@@ -5,6 +5,7 @@ import Dashboard from "./pages/Dashboard";
 import StocksPage from "./pages/StocksPage";
 import AccountPage from "./pages/AccountPage";
 import Login from "./pages/Login";
+import ChatPage from "./pages/ChatPage";
 import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -34,7 +35,7 @@ function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/chat" element={<div>Chat Page</div>} />
+              <Route path="/chat" element={<ChatPage />} />
               <Route path="/portfolio" element={<div>Portfolio Page</div>} />
               <Route path="/account" element={<AccountPage />} />
               <Route path="/stocks" element={<StocksPage />} />

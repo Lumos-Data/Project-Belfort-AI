@@ -24,7 +24,3 @@ EXPOSE 8000
 
 # launch Flask
 CMD ["python", "app.py"]
-
-
-
-
