@@ -1,6 +1,9 @@
+# ./agent-layer/agent.py
 import os
 import requests
 from typing import TypedDict, List, Optional
+from pathlib import Path
+
 
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
@@ -8,14 +11,17 @@ from langchain.output_parsers import StructuredOutputParser, ResponseSchema
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
 from langgraph.graph import StateGraph
 
-# Load environment variables
-if 'OPENAI_API_KEY' in os.environ:
-    del os.environ['OPENAI_API_KEY']
-load_dotenv()
+# Load .env.root from the project root
+dotenv_path = Path("/code/.env.root")
+load_dotenv(dotenv_path=dotenv_path)
+
+
 openai_key = os.getenv("OPENAI_API_KEY")
-assert openai_key, "OPENAI_API_KEY not found in environment variables."
+print("🔐 Loaded OPENAI key:", openai_key[:10], "...")
+assert openai_key, "OPENAI_API_KEY not found in /code/.env.root"
 
 llm = ChatOpenAI(model="gpt-4.1-mini", temperature=0, openai_api_key=openai_key)
+
 
 # LangGraph-compatible state
 class AgentState(TypedDict):
@@ -27,17 +33,23 @@ class AgentState(TypedDict):
     messages: List[BaseMessage]
     method: Optional[str]
 
+
 # Output parsing schema
 response_schemas = [
     ResponseSchema(name="endpoint", description="API endpoint, e.g. /transactions/buy"),
     ResponseSchema(name="method", description="GET or POST"),
-    ResponseSchema(name="payload", description="Dictionary payload for POST, or empty if GET")
+    ResponseSchema(
+        name="payload", description="Dictionary payload for POST, or empty if GET"
+    ),
 ]
 parser = StructuredOutputParser.from_response_schemas(response_schemas)
 
+
 # Step 1: Interpret user input
 def interpret_input(state: AgentState) -> AgentState:
-    message_history = "\n".join([f"{m.type.capitalize()}: {m.content}" for m in state.get("messages", [])])
+    message_history = "\n".join(
+        [f"{m.type.capitalize()}: {m.content}" for m in state.get("messages", [])]
+    )
     classify_prompt = (
         f"{message_history}\n"
         f"User: {state['user_input']}\n\n"
@@ -49,7 +61,9 @@ def interpret_input(state: AgentState) -> AgentState:
     classification = llm.invoke(classify_prompt).content.strip().lower()
 
     if classification != "api":
-        chat_context = "\n".join([f"{m.type.capitalize()}: {m.content}" for m in state.get("messages", [])])
+        chat_context = "\n".join(
+            [f"{m.type.capitalize()}: {m.content}" for m in state.get("messages", [])]
+        )
         chat_prompt = (
             f"{chat_context}\n"
             f"User: {state['user_input']}\n\n"
@@ -98,30 +112,40 @@ def interpret_input(state: AgentState) -> AgentState:
             "parsed_command": None,
         }
 
+
 # Step 2: Call the API
 def call_api(state: AgentState) -> AgentState:
     if not state.get("method") or not state.get("endpoint"):
         return {
             **state,
-            "api_response": "Error: Missing method or endpoint. Could not perform API call."
+            "api_response": "Error: Missing method or endpoint. Could not perform API call.",
         }
 
-    api_base = "http://localhost:5000"
-    url = f"{api_base}/transactions{state['endpoint']}" if state['endpoint'].startswith("/") else f"{api_base}/{state['endpoint']}"
+    headers = {}
+    if os.getenv("FORWARD_AUTH_HEADER"):
+        headers["Authorization"] = os.getenv("FORWARD_AUTH_HEADER")
+
+    api_base = "http://backend:8000/api"
+    url = (
+        f"{api_base}/transactions{state['endpoint']}"
+        if state["endpoint"].startswith("/")
+        else f"{api_base}/{state['endpoint']}"
+    )
     try:
         if state["method"].upper() == "POST":
-            response = requests.post(url, json=state.get("payload"))
+            response = requests.post(url, json=state.get("payload"), headers=headers)
         else:
-            response = requests.get(url)
+            response = requests.get(url, headers=headers)
         return {**state, "api_response": response.text}
     except Exception as e:
         return {**state, "api_response": f"API call failed: {e}"}
+
 
 # Step 3: friendly response
 def respond_to_user(state: AgentState) -> dict:
     updated_messages = state.get("messages", []) + [
         HumanMessage(content=state["user_input"]),
-        AIMessage(content=state["api_response"])
+        AIMessage(content=state["api_response"]),
     ]
 
     summary_prompt = f"""
@@ -142,8 +166,9 @@ Write a helpful, conversational response, explaining what the portfolio change w
         "user_input": state["user_input"],
         "parsed_command": state.get("parsed_command"),
         "api_response": summary.content,
-        "messages": updated_messages
+        "messages": updated_messages,
     }
+
 
 # Build LangGraph
 graph = StateGraph(AgentState)
@@ -152,15 +177,20 @@ graph.add_node("api_call", call_api)
 graph.add_node("respond", respond_to_user)
 
 graph.set_entry_point("interpret")
-graph.add_conditional_edges("interpret", lambda state: "respond" if not state.get("endpoint") else "api_call")
+graph.add_conditional_edges(
+    "interpret", lambda state: "respond" if not state.get("endpoint") else "api_call"
+)
 graph.add_edge("api_call", "respond")
 graph.set_finish_point("respond")
 
 
 agent_graph = graph.compile()
 
+
 # Entry point for Flask server
-def handle_user_message(message: str, previous_messages: Optional[List[BaseMessage]] = None) -> dict:
+def handle_user_message(
+    message: str, previous_messages: Optional[List[BaseMessage]] = None
+) -> dict:
     initial_state: AgentState = {
         "user_input": message,
         "api_response": None,

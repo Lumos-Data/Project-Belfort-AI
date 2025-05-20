@@ -3,6 +3,10 @@ from datetime import datetime, timedelta
 from models.product import Product, ProductPrice
 from extensions import db
 import time
+import random
+import finnhub
+
+finnhub_client = finnhub.Client(api_key="d0m4gvpr01qpni32i070d0m4gvpr01qpni32i07g")
 
 
 STOCK_SYMBOLS = [
@@ -15,89 +19,37 @@ STOCK_SYMBOLS = [
     "NVDA",
     "INTC",
     "AMD",
-    "CSCO",  # Technology
-    "JPM",
-    "BAC",
-    "WFC",
-    "C",
-    "GS",
-    "MS",
-    "AXP",
-    "V",
-    "MA",
-    "PYPL",  # Financial
-    "JNJ",
-    "PFE",
-    "MRK",
-    "ABBV",
-    "BMY",
-    "UNH",
-    "CVS",
-    "ABT",
-    "MDT",
-    "GILD",  # Healthcare
-    "WMT",
-    "PG",
-    "KO",
-    "PEP",
-    "MCD",
-    "SBUX",
-    "NKE",
-    "DIS",
-    "NFLX",
-    "HD",  # Consumer
-    "BA",
-    "GE",
-    "MMM",
-    "CAT",
-    "DE",
-    "UPS",
-    "FDX",
-    "HON",
-    "LMT",
-    "RTX",  # Industrial
-    "XOM",
-    "CVX",
-    "COP",
-    "EOG",
-    "SLB",
-    "OXY",
-    "BP",
-    "RDS-A",
-    "E",
-    "TTE",  # Energy
-    "T",
-    "VZ",
-    "TMUS",
-    "CMCSA",
-    "CHTR",
-    "DT",
-    "LUMN",
-    "DISH",
-    "S",
-    "ROKU",  # Telecommunications
-    "DD",
-    "DOW",
-    "LIN",
-    "APD",
-    "ECL",
-    "FCX",
-    "NEM",
-    "BHP",
-    "RIO",
-    "AA",  # Materials
 ]
 
 
+def get_info(symbol: str) -> dict:
+    """
+    Fetches price + profile from Finnhub and shapes it like yf.Ticker.info,
+    so your existing Product/DB logic stays unchanged.
+    """
+    # 1) Current quote
+    q = finnhub_client.quote(symbol)
+    # 2) Company profile
+    p = finnhub_client.company_profile2(symbol=symbol)
+
+    return {
+        "currentPrice": q.get("c", 0.0),
+        "longName": p.get("name", symbol),
+        "shortName": p.get("ticker", symbol),
+        "sector": p.get("finnhubIndustry", ""),
+        "marketCap": p.get("marketCapitalization", 0.0),
+        # Finnhub free tier has no summary
+        "longBusinessSummary": "",
+    }
+
+
 def fetch_stock_data():
-    """[for CRON Job] Fetch current stock prices and company info from Yahoo Finance"""
+    """[CRON] Fetch current prices & company info from Yahoo Finance."""
     for symbol in STOCK_SYMBOLS:
         try:
-            stock = yf.Ticker(symbol)
-            # @TODO add other data like income statement, ...
+            info = get_info(symbol)  # ⬅️ one-liner swap
+            time.sleep(5.0)
 
-            info = stock.info
-            time.sleep(10)
             product = Product.query.filter_by(symbol=symbol).first()
 
             if not product:
@@ -110,7 +62,6 @@ def fetch_stock_data():
                     description=info.get("longBusinessSummary", ""),
                 )
                 db.session.add(product)
-                db.session.commit()
             else:
                 product.company_name = info.get(
                     "longName", info.get("shortName", symbol)
@@ -120,21 +71,23 @@ def fetch_stock_data():
                 product.market_cap = info.get("marketCap", 0.0)
                 product.description = info.get("longBusinessSummary", "")
                 product.last_updated = datetime.utcnow()
-                db.session.commit()
 
-            # Price history
-            price_record = ProductPrice(
-                product_id=product.id,
-                price=info.get("currentPrice", 0.0),
-                timestamp=datetime.utcnow(),
+            db.session.commit()
+
+            # price history
+            db.session.add(
+                ProductPrice(
+                    product_id=product.id,
+                    price=info.get("currentPrice", 0.0),
+                    timestamp=datetime.utcnow(),
+                )
             )
-            db.session.add(price_record)
             db.session.commit()
 
             print(f"Updated {symbol}: {product.current_price}")
 
         except Exception as e:
-            print(f"Error fetching data for {symbol}: {str(e)}")
+            print(f"Error fetching data for {symbol}: {e}")
             db.session.rollback()
 
 

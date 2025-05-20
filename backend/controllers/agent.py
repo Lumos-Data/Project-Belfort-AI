@@ -1,12 +1,12 @@
 from flask import Blueprint, request, jsonify, g
-from flask_jwt_extended import jwt_required, get_jwt_identity
 import requests
+from controllers.auth import token_required
 
 agent_controller = Blueprint("agent", __name__)
 
 
-@agent_controller.route("/chat", methods=["POST"])
-@jwt_required()
+@agent_controller.route("/chat", methods=["POST", "OPTIONS"])
+@token_required
 def chat():
     user_id = g.user
     data = request.get_json()
@@ -16,9 +16,15 @@ def chat():
         return jsonify({"error": "Message is required"}), 400
 
     try:
+        headers = {
+            "Authorization": request.headers.get(
+                "Authorization"
+            )  # forward original user token
+        }
         response = requests.post(
-            "http://localhost:8888/chat",  # if using Docker, update to http://agent-layer:8888/chat
+            "http://agent:8888/chat",
             json={"message": message, "session_id": user_id},
+            headers=headers,  # pass token through
             timeout=10,
         )
         response.raise_for_status()

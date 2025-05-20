@@ -11,6 +11,7 @@ import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { Toaster } from "react-hot-toast";
 import useAuth from "./hooks/useAuth";
+import ChatPage from "./pages/ChatPage";
 
 function App() {
   const { loading } = useAuth();
