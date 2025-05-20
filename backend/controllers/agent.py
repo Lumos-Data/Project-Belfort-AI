@@ -25,7 +25,7 @@ def chat():
             "http://agent:8888/chat",
             json={"message": message, "session_id": user_id},
             headers=headers,  # pass token through
-            timeout=10,
+            timeout=30,
         )
         response.raise_for_status()
         result = response.json()

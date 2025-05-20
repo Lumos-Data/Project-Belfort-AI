@@ -47,21 +47,6 @@ services:
       - keycloak
       - db     
 
-  agent-layer:
-    build:
-      context: .
-      dockerfile: docker/agent-layer/Dockerfile
-    container_name: agent-layer
-    volumes:
-      - ./agent-layer:/app
-      - ./agent-layer/requirements.txt:/app/requirements.txt:ro
-    ports:
-      - "8888:8888"
-    depends_on:
-      - backend
-      - keycloak
-      - db
-
   frontend:
     build:
       dockerfile: docker/frontend/Dockerfile

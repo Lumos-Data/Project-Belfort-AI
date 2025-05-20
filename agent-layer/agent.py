@@ -1,6 +1,7 @@
 # ./agent-layer/agent.py
 import os
 import requests
+import logging
 from typing import TypedDict, List, Optional
 from pathlib import Path
 
@@ -136,6 +137,7 @@ def call_api(state: AgentState) -> AgentState:
             response = requests.post(url, json=state.get("payload"), headers=headers)
         else:
             response = requests.get(url, headers=headers)
+        #logging.info("api response:", response.text)
         return {**state, "api_response": response.text}
     except Exception as e:
         return {**state, "api_response": f"API call failed: {e}"}

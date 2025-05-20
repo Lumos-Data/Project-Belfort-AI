@@ -8,7 +8,6 @@ const chatService = {
         message,
         session_id: sessionId,
       });
-
       return response.data;
     } catch (error) {
       console.error("❌ Error sending message:", error);

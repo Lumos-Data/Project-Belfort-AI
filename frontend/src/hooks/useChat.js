@@ -45,7 +45,7 @@ const useChat = () => {
       const aiMessage = {
         id: generateId(),
         text:
-          response.api_response ||
+          response.response ||
           console.log("🤖 Agent raw response (didnt work):", response),
         sender: "ai",
         timestamp: new Date(),

@@ -5,7 +5,6 @@ import Dashboard from "./pages/Dashboard";
 import StocksPage from "./pages/StocksPage";
 import AccountPage from "./pages/AccountPage";
 import Login from "./pages/Login";
-import ChatPage from "./pages/ChatPage";
 import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
