@@ -19,6 +19,7 @@ def chat():
         response = requests.post(
             "http://localhost:8888/chat",  # if using Docker, update to http://agent-layer:8888/chat
             json={"message": message, "session_id": user_id},
+            headers={ "Authorization": request.headers.get("Authorization") },
             timeout=10,
         )
         response.raise_for_status()

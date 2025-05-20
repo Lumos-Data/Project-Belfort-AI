@@ -1,7 +1,7 @@
 import os
 import requests
 from typing import TypedDict, List, Optional
-
+from flask import request 
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain.output_parsers import StructuredOutputParser, ResponseSchema
@@ -98,6 +98,9 @@ def interpret_input(state: AgentState) -> AgentState:
 
 # Step 2: Call the API
 def call_api(state: AgentState) -> AgentState:
+    # Extract the forwarded Authorization header
+    token = request.headers.get("Authorization")
+    
     if not state.get("method") or not state.get("endpoint"):
         return {
             **state,
@@ -106,15 +109,26 @@ def call_api(state: AgentState) -> AgentState:
 
     api_base = "http://localhost:5000"
     url = f"{api_base}/transactions{state['endpoint']}" if state['endpoint'].startswith("/") else f"{api_base}/{state['endpoint']}"
+    headers = {"Authorization": token} if token else {}
     try:
         if state["method"].upper() == "POST":
-            response = requests.post(url, json=state.get("payload"))
+            response = requests.post(
+                url,
+                json=state.get("payload"),
+                headers=headers
+            )
         else:
-            response = requests.get(url)
+            response = requests.get(
+                url,
+                headers=headers
+            )
+        response.raise_for_status()
         return {**state, "api_response": response.text}
     except Exception as e:
-        return {**state, "api_response": f"API call failed: {e}"}
-
+        return {
+            **state,
+            "api_response": f"API call failed: {e}"
+        }
 # Step 3: friendly response
 def respond_to_user(state: AgentState) -> dict:
     updated_messages = state.get("messages", []) + [
@@ -159,6 +173,24 @@ agent_graph = graph.compile()
 
 # Entry point for Flask server
 def handle_user_message(message: str, previous_messages: Optional[List[BaseMessage]] = None) -> dict:
+    # Identify the user from the forwarded JWT
+    user_id = get_user_id_from_token()
+
+    # 1. Fetch past messages for this user from users-api
+    messages = []
+    if user_id:
+        hist_res = requests.get(
+            f"http://users-api:5000/api/history/{user_id}",
+            headers={ "Authorization": request.headers.get("Authorization") }
+        )
+        if hist_res.ok:
+            messages = [
+                HumanMessage(content=m["content"]) if m["from"]=="user"
+                else AIMessage(content=m["content"])
+                for m in hist_res.json()
+            ]
+
+    # 2. Seed initial state with that history
     initial_state: AgentState = {
         "user_input": message,
         "api_response": None,
@@ -166,6 +198,6 @@ def handle_user_message(message: str, previous_messages: Optional[List[BaseMessa
         "endpoint": None,
         "payload": None,
         "method": None,
-        "messages": previous_messages or [],
+        "messages": messages,
     }
     return agent_graph.invoke(initial_state)
