@@ -12,6 +12,8 @@ from controllers.user import user_bp
 from controllers.product import product_bp
 from controllers.transaction import transaction_bp
 from services.product_service import fetch_stock_data
+from controllers.agent import agent_controller  # <-- make sure import is correct
+
 
 from sqlalchemy import text
 import os
@@ -31,6 +33,13 @@ mail = Mail(app)
 
 
 @app.before_request
+def inject_token_into_env():
+    auth_header = request.headers.get("Authorization")
+    if auth_header:
+        os.environ["FORWARD_AUTH_HEADER"] = auth_header
+
+
+@app.before_request
 def trace_request():
     print(f"🛰️UHU  {request.method} {request.path}")
     print(f"🔐UHU  Auth header: {request.headers.get('Authorization')}")
@@ -41,6 +50,8 @@ app.register_blueprint(auth_bp, url_prefix="/api/auth")
 app.register_blueprint(user_bp, url_prefix="/api/users")
 app.register_blueprint(product_bp, url_prefix="/api/products")
 app.register_blueprint(transaction_bp, url_prefix="/api/transactions")
+app.register_blueprint(agent_controller, url_prefix="/api")
+
 
 # ✅ Optional scheduler
 scheduler = APScheduler()
@@ -76,7 +87,6 @@ if __name__ == "__main__":
 
         # ⚙️ Start scheduler + cron tasks
         configure_jobs()
-        wrap_cron_func()
 
         # ✅ Optional: print route map for debug
         print("\n✅ Registered Routes:")

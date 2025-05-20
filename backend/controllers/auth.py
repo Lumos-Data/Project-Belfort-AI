@@ -21,6 +21,10 @@ auth_bp = Blueprint("auth", __name__)
 def token_required(f):
     @wraps(f)
     def wrapper(*args, **kwargs):
+        if request.method == "OPTIONS":
+            # ✅ Let preflight pass through unchallenged
+            return "", 200
+
         auth_header = request.headers.get("Authorization", None)
         if not auth_header or not auth_header.startswith("Bearer "):
             return jsonify({"msg": "Missing or invalid Authorization header"}), 401
@@ -35,6 +39,7 @@ def token_required(f):
 
             current_app.logger.info(f"✅ Token validated, user: {g.user}")
             return f(*args, **kwargs)
+
         except KeycloakAuthenticationError as e:
             current_app.logger.error(f"Token decode failed: {e}")
             return jsonify({"msg": "Invalid or expired token"}), 401

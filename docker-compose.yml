@@ -35,6 +35,7 @@ services:
       - KC_AUDIENCE=backend
       - KC_CLIENT_SECRET           # ← from .env
       - DATABASE_URL               # ← from .env (postgresql://postgres:postgres@db:5432/fintech)
+      
     volumes:
       - ./backend:/code
       - .env.root:/code/.env.root:ro
@@ -47,7 +48,6 @@ services:
 
   frontend:
     build:
-      context: .
       dockerfile: docker/frontend/Dockerfile
     container_name: react-ui
     ports:
@@ -67,7 +67,23 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
     ports:
-      - "5433:5432"      
+      - "5433:5432"   
+
+
+  agent:
+    build:
+      dockerfile: docker/agent/Dockerfile
+    ports:
+      - "8888:8888"
+    depends_on:
+      - backend
+      - keycloak
+      - db
+    env_file:
+      - .env.root
+    networks:
+      - default
+   
 
 volumes:
   keycloak_data:

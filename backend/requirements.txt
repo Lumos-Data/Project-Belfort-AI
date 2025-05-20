@@ -11,3 +11,5 @@ Werkzeug==2.3.7
 python-keycloak
 psycopg2-binary
 passlib
+cachetools
+finnhub-python

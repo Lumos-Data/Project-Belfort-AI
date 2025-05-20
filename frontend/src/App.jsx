@@ -10,6 +10,7 @@ import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { Toaster } from "react-hot-toast";
 import useAuth from "./hooks/useAuth";
+import ChatPage from "./pages/ChatPage";
 
 function App() {
   const { loading } = useAuth();
@@ -34,7 +35,7 @@ function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/chat" element={<div>Chat Page</div>} />
+              <Route path="/chat" element={<ChatPage />} />
               <Route path="/portfolio" element={<div>Portfolio Page</div>} />
               <Route path="/account" element={<AccountPage />} />
               <Route path="/stocks" element={<StocksPage />} />

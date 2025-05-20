@@ -1,5 +1,5 @@
 // src/pages/Dashboard.jsx
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "../styles/index.css";
 import useAppStore from "../store/useAppStore";
 
