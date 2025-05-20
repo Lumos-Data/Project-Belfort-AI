@@ -71,3 +71,5 @@
     "BHP",
     "RIO",
     "AA",  # Materials
+
+    https://finnhub.io/docs/api/company-profile2

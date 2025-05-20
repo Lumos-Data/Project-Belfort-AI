@@ -42,7 +42,6 @@ def inject_token_into_env():
 @app.before_request
 def trace_request():
     print(f"🛰️UHU  {request.method} {request.path}")
-    print(f"🔐UHU  Auth header: {request.headers.get('Authorization')}")
 
 
 # ✅ Register Blueprints early
