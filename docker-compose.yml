@@ -60,6 +60,8 @@ services:
       - backend
       - keycloak
       - db
+    env_file:
+      - .env.agent
 
   frontend:
     build:

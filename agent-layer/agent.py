@@ -9,8 +9,6 @@ from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
 from langgraph.graph import StateGraph
 
 # Load environment variables
-if 'OPENAI_API_KEY' in os.environ:
-    del os.environ['OPENAI_API_KEY']
 load_dotenv()
 openai_key = os.getenv("OPENAI_API_KEY")
 assert openai_key, "OPENAI_API_KEY not found in environment variables."
