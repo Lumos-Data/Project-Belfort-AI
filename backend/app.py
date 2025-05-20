@@ -83,8 +83,6 @@ if __name__ == "__main__":
         # 🔄 Setup DB and mock data before anything else
         db.create_all()
 
-        # ✅ Add mock data if needed
-
         # ⚙️ Start scheduler + cron tasks
         configure_jobs()
 
