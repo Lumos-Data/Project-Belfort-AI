@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import chatService from "../services/chatService";
+import keycloak from "../keycloak";
+import { encodeUserId } from "../utils/encodeId";
 import { generateId } from "../utils/generateId";
 
 const useChat = () => {
@@ -10,7 +12,10 @@ const useChat = () => {
 
   // Effect to generate a session ID on initial load
   useEffect(() => {
-    setSessionId(`session_${generateId()}`);
+    const userId = keycloak.tokenParsed.sub;
+    const sid = `session_${encodeUserId(userId)}`;
+    setSessionId(sid);
+
     // Initial welcome message from the bot
     setMessages([
       {
