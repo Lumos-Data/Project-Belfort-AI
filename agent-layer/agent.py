@@ -54,7 +54,7 @@ def interpret_input(state: AgentState) -> AgentState:
     classify_prompt = (
         f"{message_history}\n"
         f"User: {state['user_input']}\n\n"
-        "Decide whether this message is asking to perform a stock trading API action (like buying/selling/checking balance), "
+        "Decide whether this message is asking to perform a stock trading API action (like buying/selling/portfolio) "
         "or asking a general question (e.g., definitions, explanations).\n"
         "Respond with only one word: 'api' or 'chat'"
     )

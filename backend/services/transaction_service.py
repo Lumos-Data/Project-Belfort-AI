@@ -343,7 +343,7 @@ def get_historic_user_portfolio(user_id, from_date, to_date):
             curr_date_end = current_date.replace(hour=23, minute=59, second=59)
             relevant_txs = [tx for tx in transactions if tx.timestamp <= curr_date_end]
             
-            balance = user.balance
+            balance = 10000 # in PROD, you would create automatically generated "widthdraw_plus" transaction in the beginning
             for tx in relevant_txs:
                 if tx.transaction_type == 'buy':
                     balance -= tx.total_amount 
