@@ -4,7 +4,7 @@ import requests
 import logging
 from typing import TypedDict, List, Optional
 from pathlib import Path
-
+from flask import request
 
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
@@ -122,10 +122,15 @@ def call_api(state: AgentState) -> AgentState:
             "api_response": "Error: Missing method or endpoint. Could not perform API call.",
         }
 
+    # Forward the user’s JWT from the incoming /chat call if present,
+    # otherwise fall back to any static service token.
     headers = {}
-    if os.getenv("FORWARD_AUTH_HEADER"):
+    auth = request.headers.get("Authorization")
+    if auth:
+        headers["Authorization"] = auth
+    elif os.getenv("FORWARD_AUTH_HEADER"):
         headers["Authorization"] = os.getenv("FORWARD_AUTH_HEADER")
-
+    
     api_base = "http://backend:8000/api"
     url = f"{api_base}{state['endpoint']}"
     try:

@@ -94,11 +94,11 @@ if __name__ == "__main__":
         app.run(host="0.0.0.0", port=8000)
 
 
-"""        sql_file_path = os.path.join(os.path.dirname(__file__), "sql", "mock.sql")
+        sql_file_path = os.path.join(os.path.dirname(__file__), "sql", "mock.sql")
         if os.path.exists(sql_file_path):
             with open(sql_file_path, "r") as file:
                 sql_statements = file.read()
             for statement in sql_statements.strip().split(";"):
                 if statement.strip():
                     db.session.execute(text(statement))
-            db.session.commit()"""
+            db.session.commit()

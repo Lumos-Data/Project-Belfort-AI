@@ -1,5 +1,6 @@
 # ./agent-layer/app.py
 from flask import Flask, request, jsonify
+from flask import request
 from agent import handle_user_message
 from langchain_core.messages import BaseMessage
 from flask_cors import CORS  # Add this import
@@ -18,6 +19,7 @@ session_store: dict[str, list[BaseMessage]] = {}
 
 @app.route("/chat", methods=["POST"])
 def chat():
+    user_token = request.headers.get("Authorization")
     data = request.get_json()
     user_message = data.get("message")
     session_id = data.get("session_id") or str(
