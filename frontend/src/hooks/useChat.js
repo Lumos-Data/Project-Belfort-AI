@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import chatService from "../services/chatService";
+import keycloak from "../keycloak";
+import { encodeUserId } from "../utils/encodeId";
 import { generateId } from "../utils/generateId";
 
 const useChat = () => {
@@ -10,17 +12,30 @@ const useChat = () => {
 
   // Effect to generate a session ID on initial load
   useEffect(() => {
-    setSessionId(`session_${generateId()}`);
+    const userId = keycloak.tokenParsed.sub;
+    const sid = `session_${encodeUserId(userId)}`;
+    setSessionId(sid);
+
     // Initial welcome message from the bot
-    setMessages([
-      {
-        id: generateId(),
-        text: "Hello! I'm your trading assistant. How can I help you today?",
-        sender: "ai",
-        timestamp: new Date(),
-      },
-    ]);
+    const storedMessages = sessionStorage.getItem("chatMessages");
+    if (storedMessages) {
+      setMessages(JSON.parse(storedMessages));
+    } else {
+      // Initial welcome message
+      setMessages([
+        {
+          id: `${Date.now()}`,
+          text: "Hello! I'm your trading assistant. How can I help you today?",
+          sender: "ai",
+          timestamp: new Date(),
+        },
+      ]);
+    }
   }, []);
+
+  useEffect(() => {
+    sessionStorage.setItem("chatMessages", JSON.stringify(messages));
+  }, [messages]);
 
   const handleSendMessage = async (e) => {
     e.preventDefault();

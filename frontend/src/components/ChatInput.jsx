@@ -21,7 +21,7 @@ const ChatInput = ({ value, onChange, onSubmit, isLoading }) => {
     return (
       <form
         onSubmit={onSubmit}
-        className="sticky bottom-0 left-0 right-0 bg-white dark:bg-gray-800 p-4 border-t border-gray-200 dark:border-gray-700"
+        className="sticky bottom-0 left-0 right-0 bg-white dark:bg-gray-800 p-4 border-t border-gray-200 dark:border-gray-700 rounded-md"
       >
         <div className="flex items-center space-x-2 bg-gray-100 dark:bg-gray-700 p-2 rounded-lg shadow">
           <textarea
