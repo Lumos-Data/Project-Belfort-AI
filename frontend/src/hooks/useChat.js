@@ -17,15 +17,25 @@ const useChat = () => {
     setSessionId(sid);
 
     // Initial welcome message from the bot
-    setMessages([
-      {
-        id: generateId(),
-        text: "Hello! I'm your trading assistant. How can I help you today?",
-        sender: "ai",
-        timestamp: new Date(),
-      },
-    ]);
+    const storedMessages = sessionStorage.getItem("chatMessages");
+    if (storedMessages) {
+      setMessages(JSON.parse(storedMessages));
+    } else {
+      // Initial welcome message
+      setMessages([
+        {
+          id: `${Date.now()}`,
+          text: "Hello! I'm your trading assistant. How can I help you today?",
+          sender: "ai",
+          timestamp: new Date(),
+        },
+      ]);
+    }
   }, []);
+
+  useEffect(() => {
+    sessionStorage.setItem("chatMessages", JSON.stringify(messages));
+  }, [messages]);
 
   const handleSendMessage = async (e) => {
     e.preventDefault();
