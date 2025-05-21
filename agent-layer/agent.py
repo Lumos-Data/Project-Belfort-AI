@@ -91,8 +91,9 @@ def interpret_input(state: AgentState) -> AgentState:
         "- payload:\n"
         "    - For /transactions/buy/{stock_id}, use 'nrOfItems' only (ticker goes into the path).\n"
         "    - For /transactions/sell/{stock_id}, use 'quantity' only.\n"
-        "    - For /withdraw, use 'amount', 'iban', and 'bic'.\n"
+        "    - For /transactions/withdraw, use 'amount', 'iban', and 'bic'.\n"
         "For GET requests, use null or omit 'payload'.\n"
+        "Use GET /transactions/portfolio to get the user's current portfolio"
         f"{parser.get_format_instructions()}"
     )
 
