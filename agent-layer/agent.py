@@ -84,15 +84,15 @@ def interpret_input(state: AgentState) -> AgentState:
     prompt = (
         f"{message_history}\n"
         f"User: {state['user_input']}\n\n"
-        f"You are a helpful AI assistant for a stock trading platform.\n"
-        f"Interpret the user's request and return a JSON object with:\n"
-        f"- endpoint (e.g. /transactions/buy)\n"
-        f"- method (GET or POST)\n"
-        f"- payload:\n"
-        f"    - For /transactions/buy, use 'product_id' and 'nrOfItems'.\n"
-        f"    - For /transactions/sell, use 'product_id' and 'quantity'.\n"
-        f"    - For /withdraw, use 'amount', 'iban', and 'bic'.\n"
-        f"For GET requests, use null or omit 'payload'.\n"
+        "You are a helpful AI assistant for a stock trading platform.\n"
+        "Interpret the user's request and return a JSON object with:\n"
+        "- endpoint (e.g. /transactions/buy/{stock_id}), where {stock_id} is the ticker symbol\n"
+        "- method (GET or POST)\n"
+        "- payload:\n"
+        "    - For /transactions/buy/{stock_id}, use 'nrOfItems' only (ticker goes into the path).\n"
+        "    - For /transactions/sell/{stock_id}, use 'quantity' only.\n"
+        "    - For /withdraw, use 'amount', 'iban', and 'bic'.\n"
+        "For GET requests, use null or omit 'payload'.\n"
         f"{parser.get_format_instructions()}"
     )
 
@@ -127,11 +127,7 @@ def call_api(state: AgentState) -> AgentState:
         headers["Authorization"] = os.getenv("FORWARD_AUTH_HEADER")
 
     api_base = "http://backend:8000/api"
-    url = (
-        f"{api_base}/transactions{state['endpoint']}"
-        if state["endpoint"].startswith("/")
-        else f"{api_base}/{state['endpoint']}"
-    )
+    url = f"{api_base}{state['endpoint']}"
     try:
         if state["method"].upper() == "POST":
             response = requests.post(url, json=state.get("payload"), headers=headers)
