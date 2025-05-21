@@ -54,8 +54,8 @@ def interpret_input(state: AgentState) -> AgentState:
     classify_prompt = (
         f"{message_history}\n"
         f"User: {state['user_input']}\n\n"
-        "Decide whether this message is asking to perform a stock trading API action (like buying/selling/portfolio) "
-        "or asking a general question (e.g., definitions, explanations).\n"
+        "Decide whether this message is asking to perform an internal backend API action (like buying stocks, selling stocks or asking for portfolio information) "
+        "or asking a general question (e.g., definitions, explanations, asking for advice).\n"
         "Respond with only one word: 'api' or 'chat'"
     )
 
@@ -153,7 +153,7 @@ def respond_to_user(state: AgentState) -> dict:
     ]
 
     summary_prompt = f"""
-You are an AI assistant that just helped a user manage their portfolio.
+You are an AI assistant in a stock trading fintech application.
 
 The user said:
 \"\"\"{state["user_input"]}\"\"\"
@@ -161,7 +161,7 @@ The user said:
 The backend returned:
 \"\"\"{state["api_response"]}\"\"\"
 
-Write a helpful, conversational response, explaining what the portfolio change was. Be concise and clear.
+Write a helpful, conversational response, explaining what the portfolio change was, if there was a backend response. If there was no backend answer, just answer the question/command. Be concise and clear.
 """
 
     summary = llm.invoke(summary_prompt)
